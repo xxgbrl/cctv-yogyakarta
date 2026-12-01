@@ -530,11 +530,12 @@
   }
 
   const SOURCES = [
-    { file: 'prov.json' },
-    { file: 'bantul.json', group: 'Kabupaten Bantul' },
-    { file: 'kota.json',   group: 'Kota Yogyakarta' },
-    { file: 'gunkid.json', group: 'Kabupaten Gunungkidul', statusMethod: 'GET' }
+    { file: 'prov.json',   hidden: true },
+    { file: 'bantul.json', group: 'Kabupaten Bantul', hidden: false },
+    { file: 'kota.json',   group: 'Kota Yogyakarta', hidden: false },
+    { file: 'gunkid.json', group: 'Kabupaten Gunungkidul', statusMethod: 'GET', hidden: false }
   ];
+  const ACTIVE_SOURCES = SOURCES.filter(src => !src.hidden);
 
   const GET_HOSTS = ['stream.gunungkidulkab.go.id'];
   function needsGet(url) {
@@ -591,7 +592,7 @@
   async function loadCameras() {
     showBanner('Memuat data kamera...');
     try {
-      const results = await Promise.allSettled(SOURCES.map(loadSource));
+      const results = await Promise.allSettled(ACTIVE_SOURCES.map(loadSource));
       const failed = [];
       const seen = new Set();
       cameras = [];
@@ -599,8 +600,8 @@
 
       results.forEach((r, i) => {
         if (r.status !== 'fulfilled') {
-          console.error('Gagal memuat ' + SOURCES[i].file + ':', r.reason);
-          failed.push(SOURCES[i].file);
+          console.error('Gagal memuat ' + ACTIVE_SOURCES[i].file + ':', r.reason);
+          failed.push(ACTIVE_SOURCES[i].file);
           return;
         }
         r.value.forEach(cam => {
