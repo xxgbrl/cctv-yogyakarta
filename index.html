@@ -167,6 +167,8 @@
     .card.disabled:hover  { border-color: var(--border); }
     .card.disabled:active { transform: none; }
 
+    .card[data-disabled="true"] { pointer-events: none; }
+
     /* === CARD PETA === */
     .row.single {
       grid-template-columns: minmax(0, 420px);
@@ -314,13 +316,13 @@
     <div class="region-row">
       <div class="region-title">📍 Kota Yogyakarta</div>
       <div class="row">
-        <a href="jogjakota" class="card">
+        <a href="jogjakota" class="card" data-disabled="false">
           <div class="left">
             <div class="region">Server 1</div>
             <span class="badge">cctv.jogjakota.go.id</span>
           </div>
         </a>
-        <a href="jogjakota2" class="card">
+        <a href="jogjakota2" class="card" data-disabled="true" data-note="Sedang maintenance">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -333,13 +335,13 @@
     <div class="region-row">
       <div class="region-title">📍 Kabupaten Bantul</div>
       <div class="row">
-        <a href="bantul" class="card">
+        <a href="bantul" class="card" data-disabled="false">
           <div class="left">
             <div class="region">Server 1</div>
             <span class="badge">bantulkab.go.id</span>
           </div>
         </a>
-        <a href="bantul2" class="card">
+        <a href="bantul2" class="card" data-disabled="true" data-note="Sedang maintenance">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -352,13 +354,13 @@
     <div class="region-row">
       <div class="region-title">📍 Kabupaten Sleman</div>
       <div class="row">
-        <a href="sleman" class="card">
+        <a href="sleman" class="card" data-disabled="false">
           <div class="left">
             <div class="region">Server 1</div>
             <span class="badge">24jam.slemankab.go.id</span>
           </div>
         </a>
-        <a href="sleman2" class="card">
+        <a href="sleman2" class="card" data-disabled="true" data-note="Sedang maintenance">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -377,7 +379,7 @@
             <span class="badge">Belum Tersedia</span>
           </div>
         </div>
-        <a href="kulonprogo2" class="card">
+        <a href="kulonprogo2" class="card" data-disabled="true" data-note="Sedang maintenance">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -390,13 +392,13 @@
     <div class="region-row">
       <div class="region-title">📍 Kabupaten Gunungkidul</div>
       <div class="row">
-        <a href="gunungkidul" class="card">
+        <a href="gunungkidul" class="card" data-disabled="false">
           <div class="left">
             <div class="region">Server 1</div>
             <span class="badge">app-smartcity.gunungkidulkab.go.id</span>
           </div>
         </a>
-        <a href="gunungkidul2" class="card">
+        <a href="gunungkidul2" class="card" data-disabled="true" data-note="Sedang maintenance">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -444,7 +446,7 @@
         </div>
       </div>
 
-      <div>Terakhir update: 30 November 2026</div>
+      <div>Terakhir update: 02 Desember 2026</div>
     </div>
 
   </div>
@@ -503,6 +505,18 @@
     const CONCURRENCY = 20;
     const TIMEOUT     = 15000;
     const GET_TIMEOUT = 20000;
+
+    document.querySelectorAll('a.card[data-disabled="true"]').forEach(a => {
+      const note = a.dataset.note || "Belum tersedia";
+      const badge = a.querySelector(".badge");
+      a.dataset.href = a.getAttribute("href") || "";
+      a.removeAttribute("href");
+      a.classList.add("disabled");
+      a.setAttribute("aria-disabled", "true");
+      a.setAttribute("tabindex", "-1");
+      a.title = note;
+      if (badge) badge.textContent = note;
+    });
 
     const cards = [...document.querySelectorAll("a.card[href]:not(.map-card)")].map(a => {
       const badge = a.querySelector(".badge");
