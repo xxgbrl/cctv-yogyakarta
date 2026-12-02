@@ -55,16 +55,12 @@
     }
 
     * { box-sizing: border-box; }
-
     html { font-size: 17px; -webkit-text-size-adjust: 100%; }
-
     a { color: inherit; }
     button { font: inherit; }
-
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-
+    
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -81,11 +77,7 @@
     }
 
     /* === LAYOUT === */
-    .container {
-      width: 100%;
-      max-width: 820px;
-      padding: 28px 16px 40px;
-    }
+    .container { width: 100%; max-width: 820px; padding: 28px 16px 40px; }
 
     h1 {
       text-align: center;
@@ -123,11 +115,7 @@
     }
 
     /* === GRID === */
-    .row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 12px;
-    }
+    .row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 
     /* === CARD === */
     .card {
@@ -192,10 +180,7 @@
       min-width: 0;
     }
 
-    .region {
-      font-weight: 700;
-      font-size: 1.08rem;
-    }
+    .region { font-weight: 700; font-size: 1.08rem; }
 
     .badge {
       margin-left: 0;
@@ -283,10 +268,7 @@
 
     .vc-seg svg { stroke: currentColor; }
 
-    .vc-num {
-      font-weight: 700;
-      color: var(--text);
-    }
+    .vc-num { font-weight: 700; color: var(--text); }
 
     .vc-dot {
       width: 8px;
@@ -473,26 +455,46 @@
     const elTotal  = document.getElementById("vc-total");
     const elOnline = document.getElementById("vc-online");
 
+    const TOTAL_CACHE_KEY = "vc_total_cache";
+    const TOTAL_TTL = 5 * 60 * 1000;
     const newVisitor = !sessionStorage.getItem("vc_visited");
     if (newVisitor) sessionStorage.setItem("vc_visited", "1");
 
-    fetch(`https://countapi.mileshilliard.com/api/v1/${newVisitor ? "hit" : "get"}/cctv-jogja-xxgbrl_total-hits`)
-      .then(r => r.json())
-      .then(d => { elTotal.textContent = Number(d.value).toLocaleString("id-ID"); })
-      .catch(() => { elTotal.textContent = "—"; });
+    let cachedTotal = null;
+    try {
+      const raw = localStorage.getItem(TOTAL_CACHE_KEY);
+      if (raw) {
+        const obj = JSON.parse(raw);
+        if (Date.now() - obj.t < TOTAL_TTL) cachedTotal = obj.v;
+      }
+    } catch {}
 
     /* === ONLINE === */
-    const uid     = sessionStorage.getItem("vc_uid") || Math.random().toString(36).slice(2);
+    if (cachedTotal !== null) {
+      elTotal.textContent = Number(cachedTotal).toLocaleString("id-ID");
+    } else {
+      fetch(`https://countapi.mileshilliard.com/api/v1/${newVisitor ? "hit" : "get"}/cctv-jogja-xxgbrl_total-hits`)
+        .then(r => r.json())
+        .then(d => {
+          const v = Number(d.value);
+          elTotal.textContent = v.toLocaleString("id-ID");
+          try { localStorage.setItem(TOTAL_CACHE_KEY, JSON.stringify({ v, t: Date.now() })); } catch {}
+        })
+        .catch(() => { elTotal.textContent = "—"; });
+    }
+    
+    const uid = sessionStorage.getItem("vc_uid") || Math.random().toString(36).slice(2);
     sessionStorage.setItem("vc_uid", uid);
 
     const userRef = ref(db, "online/" + uid);
     set(userRef, { t: Date.now() });
     onDisconnect(userRef).remove();
-    setInterval(() => set(userRef, { t: Date.now() }), 20000);
+    const presenceInterval = setInterval(() => set(userRef, { t: Date.now() }), 20000);
+    window.addEventListener("beforeunload", () => clearInterval(presenceInterval));
 
     onValue(ref(db, "online"), snap => {
-      const now   = Date.now();
-      const data  = snap.val() || {};
+      const now = Date.now();
+      const data = snap.val() || {};
       const count = Object.values(data).filter(v => (now - v.t) < 30000).length;
       elOnline.textContent = count;
     });
@@ -503,8 +505,8 @@
     const CACHE_KEY   = "cctv-online";
     const TTL         = 30 * 1000;
     const CONCURRENCY = 20;
-    const TIMEOUT     = 15000;
-    const GET_TIMEOUT = 20000;
+    const HEAD_TIMEOUT = 8000;
+    const GET_TIMEOUT  = 12000;
 
     document.querySelectorAll('a.card[data-disabled="true"]').forEach(a => {
       const note = a.dataset.note || "Belum tersedia";
@@ -543,7 +545,9 @@
       const timer = setTimeout(() => ctl.abort(), timeout);
       try {
         const res = await fetch(url, { method, cache: "no-store", signal: ctl.signal });
-        if (method === "GET" && res.body) res.body.cancel().catch(() => {});
+        if (method === "GET" && res.body) {
+          try { await res.body.cancel(); } catch {}
+        }
         return res.ok;
       } catch {
         return false;
@@ -552,14 +556,13 @@
       }
     }
 
-    const hostStat = {};
-
+    let hostStat = {};
     async function head(url) {
       const host = new URL(url).host;
       const st = hostStat[host] || (hostStat[host] = { headOk: 0, headFail: 0 });
       const skipHead = st.headOk === 0 && st.headFail >= 5;
       if (!skipHead) {
-        if (await probe(url, "HEAD", TIMEOUT)) { st.headOk++; return true; }
+        if (await probe(url, "HEAD", HEAD_TIMEOUT)) { st.headOk++; return true; }
         st.headFail++;
         if (st.headOk > 0) return false;
       }
@@ -567,10 +570,16 @@
     }
 
     async function getCameras(c) {
-      const res = await fetch(c.url);
-      if (!res.ok) throw new Error("gagal");
-      const html = await res.text();
-      return [...new Set(html.match(/https?:\/\/[^\s"'`<>\\]+\.m3u8[^\s"'`<>\\]*/g) || [])];
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), GET_TIMEOUT);
+      try {
+        const res = await fetch(c.url, { signal: ctl.signal, cache: "no-store" });
+        if (!res.ok) throw new Error("gagal");
+        const html = await res.text();
+        return [...new Set(html.match(/https?:\/\/[^\s"'`<>\\]+\.m3u8[^\s"'`<>\\]*/g) || [])];
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     let running = false;
@@ -579,6 +588,7 @@
       if (running) return;
       running = true;
       try {
+        if (force) hostStat = {};
         const cache = loadCache();
         const now = Date.now();
         const todo = [];

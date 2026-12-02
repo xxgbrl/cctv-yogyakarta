@@ -51,16 +51,12 @@
     }
 
     * { box-sizing: border-box; }
-
     html { font-size: 17px; -webkit-text-size-adjust: 100%; }
-
     a { color: inherit; }
     button { font: inherit; }
-
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -303,16 +299,8 @@
 
     <!-- SEARCH -->
     <div class="search-box">
-      <input
-        id="searchBox"
-        type="text"
-        placeholder="🔍 Cari kamera..."
-      />
-      <button
-        id="clearSearch"
-        title="Clear"
-        style="display:none"
-      >✖</button>
+      <input id="searchBox" type="text" placeholder="🔍 Cari kamera..." />
+      <button id="clearSearch" title="Clear" style="display:none">✖</button>
     </div>
 
     <div id="camList"></div>
@@ -366,7 +354,7 @@ https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Toyan.stream.m3u8
 `;
 
 /* =============================
-   SORT A-Z
+   PARSE & SORT
 ============================= */
 const cameras = rawLinks
   .split("\n")
@@ -374,8 +362,13 @@ const cameras = rawLinks
   .filter(Boolean)
   .map(url => {
     const match = url.match(/\/streams\/(.+?)\.stream/);
-    const rawName = match ? match[1] : url.split("/").pop();
-    const name = rawName.replace(/_/g, " ").trim();
+    const rawName = match ? match[1] : url.split("/").pop().replace(/\.stream\.m3u8$/, "");
+    const name = rawName
+      .replace(/_/g, " ")
+      .replace(/([a-z])([A-Z])/g, "$1 $2")
+      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
+      .replace(/\s+/g, " ")
+      .trim();
     return { name, url };
   })
   .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
@@ -392,49 +385,75 @@ const clearBtn    = document.getElementById("clearSearch");
 let hls = null;
 let activeBtn = null;
 let currentCameraId = 0;
-const dotMap = {};
+let dotMap = {};
+let statusInterval = null;
+let statusRunning = false;
 
 /* =============================
    STATUS CHECK
 ============================= */
 async function checkStatus(cam) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 15000);
   try {
-    const safeUrl = cam.url;
-    const res = await fetch(safeUrl, { 
-      method: "HEAD", 
-      cache: "no-store" 
-    });
+    const res = await fetch(cam.url, { method: "HEAD", cache: "no-store", signal: ctl.signal });
+    if (res.status === 405 || res.status === 403 || res.status === 501) {
+      const res2 = await fetch(cam.url, {
+        method: "GET", cache: "no-store", signal: ctl.signal,
+        headers: { Range: "bytes=0-0" }
+      });
+      return res2.ok || res2.status === 206;
+    }
     return res.ok;
   } catch {
     return false;
+  } finally {
+    clearTimeout(t);
   }
 }
 
 async function checkAllStatuses() {
-  await Promise.all(cameras.map(async cam => {
-    const online = await checkStatus(cam);
-    const dot = dotMap[cam.url];
-    if (dot) {
-      dot.classList.remove("online", "offline");
-      dot.classList.add(online ? "online" : "offline");
-      dot.title = online ? "Kamera aktif" : "Kamera tidak aktif";
-    }
-  }));
+  if (statusRunning) return;
+  statusRunning = true;
+  try {
+    const CONCURRENCY = 6;
+    let i = 0;
+    const worker = async () => {
+      while (i < cameras.length) {
+        const cam = cameras[i++];
+        const online = await checkStatus(cam);
+        const dot = dotMap[cam.url];
+        if (dot) {
+          dot.classList.remove("online", "offline");
+          dot.classList.add(online ? "online" : "offline");
+          dot.title = online ? "Kamera aktif" : "Kamera tidak aktif";
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
+  } finally {
+    statusRunning = false;
+  }
 }
 
 /* =============================
    PLAYER CONTROLS
 ============================= */
 function stopPlayer() {
-  if (hls) { hls.destroy(); hls = null; }
+  if (hls) {
+    try { hls.destroy(); } catch {}
+    hls = null;
+  }
   playerBody.innerHTML = '<div class="placeholder">📷 Klik nama kamera</div>';
 }
 
 function playCamera(cam, btn) {
   const cameraId = ++currentCameraId;
-  if (activeBtn) activeBtn.classList.remove("active");
+
+  if (activeBtn && document.contains(activeBtn)) activeBtn.classList.remove("active");
   btn.classList.add("active");
   activeBtn = btn;
+
   stopPlayer();
   playerTitle.textContent = cam.name;
   document.querySelector(".player").classList.add("active");
@@ -445,35 +464,45 @@ function playCamera(cam, btn) {
   video.muted = true;
   video.controls = true;
   video.playsInline = true;
+  video.setAttribute("muted", "");
+  video.setAttribute("playsinline", "");
+
   playerBody.innerHTML = "";
   playerBody.appendChild(video);
 
   if (Hls.isSupported()) {
     hls = new Hls({ lowLatencyMode: true, maxBufferLength: 10 });
-    
-    const safeUrl = cam.url;
-    hls.loadSource(safeUrl); 
-    
+    try {
+      hls.loadSource(cam.url);
+    } catch (e) {
+      console.warn("loadSource error:", e);
+      return;
+    }
     hls.attachMedia(video);
+
+    let recoverAttempts = 0;
     hls.on(Hls.Events.ERROR, (e, d) => {
       if (cameraId !== currentCameraId) return;
       if (!d.fatal) return;
-      if (d.type === Hls.ErrorTypes.MEDIA_ERROR) {
+      if (d.type === Hls.ErrorTypes.MEDIA_ERROR && recoverAttempts < 2) {
+        recoverAttempts++;
         hls.recoverMediaError();
       } else {
         setTimeout(() => { if (cameraId === currentCameraId) playCamera(cam, btn); }, 3000);
       }
     });
   } else {
-    const safeUrl = cam.url;
-    video.src = safeUrl;
+    video.src = cam.url;
   }
 }
 
 function closePlayer() {
   currentCameraId++;
-  if (hls) { hls.destroy(); hls = null; }
-  if (activeBtn) { activeBtn.classList.remove("active"); activeBtn = null; }
+  if (hls) { try { hls.destroy(); } catch {} hls = null; }
+  if (activeBtn && document.contains(activeBtn)) {
+    activeBtn.classList.remove("active");
+  }
+  activeBtn = null;
   playerTitle.textContent = "Pilih kamera";
   document.getElementById("closeBtn").style.display = "none";
   document.querySelector(".player").classList.remove("active");
@@ -485,6 +514,9 @@ function closePlayer() {
 ============================= */
 function renderCameraList(list) {
   camList.innerHTML = "";
+  dotMap = {};
+  if (activeBtn && !document.contains(activeBtn)) activeBtn = null;
+  
   list.forEach(cam => {
     const btn = document.createElement("div");
     btn.className = "cam-btn";
@@ -496,18 +528,25 @@ function renderCameraList(list) {
     const dot = document.createElement("span");
     dot.className = "status-dot";
     dot.title = "Mengecek...";
+
     dotMap[cam.url] = dot;
 
     btn.appendChild(nameSpan);
     btn.appendChild(dot);
     btn.onclick = () => playCamera(cam, btn);
+
+    if (activeBtn && btn.textContent === activeBtn.textContent) {
+      btn.classList.add("active");
+      activeBtn = btn;
+    }
+    
     camList.appendChild(btn);
   });
 }
 
 renderCameraList(cameras);
 checkAllStatuses();
-setInterval(checkAllStatuses, 30 * 1000);
+statusInterval = setInterval(checkAllStatuses, 30 * 1000);
 
 /* =============================
    SEARCH HANDLER
@@ -527,6 +566,18 @@ clearBtn.addEventListener("click", () => {
   renderCameraList(cameras);
   checkAllStatuses();
   searchBox.focus();
+});
+
+window.addEventListener("beforeunload", () => {
+  if (statusInterval) clearInterval(statusInterval);
+});
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden) {
+    if (statusInterval) { clearInterval(statusInterval); statusInterval = null; }
+  } else if (!statusInterval) {
+    checkAllStatuses();
+    statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+  }
 });
 </script>
 
@@ -550,7 +601,8 @@ clearBtn.addEventListener("click", () => {
 
   if (!sessionStorage.getItem("vc_visited")) {
     sessionStorage.setItem("vc_visited", "1");
-    fetch("https://countapi.mileshilliard.com/api/v1/hit/cctv-jogja-xxgbrl_total-hits");
+    fetch("https://countapi.mileshilliard.com/api/v1/hit/cctv-jogja-xxgbrl_total-hits")
+      .catch(() => {});
   }
 
   const uid = sessionStorage.getItem("vc_uid") || Math.random().toString(36).slice(2);
@@ -559,7 +611,8 @@ clearBtn.addEventListener("click", () => {
   const userRef = ref(db, "online/" + uid);
   set(userRef, { t: Date.now() });
   onDisconnect(userRef).remove();
-  setInterval(() => set(userRef, { t: Date.now() }), 15000);
+  const presenceInterval = setInterval(() => set(userRef, { t: Date.now() }), 15000);
+  window.addEventListener("beforeunload", () => clearInterval(presenceInterval));
 </script>
 
 </body>
