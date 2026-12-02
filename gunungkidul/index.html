@@ -473,10 +473,10 @@ async function checkStatus(cam) {
   const ctl = new AbortController();
   const t = setTimeout(() => ctl.abort(), 15000);
   try {
-    const res = await fetch(cam.url, { method: "HEAD", cache: "no-store", signal: ctl.signal });
+    const res = await fetch(cam.url, { method: "GET", cache: "no-store", signal: ctl.signal });
     if (res.status === 405 || res.status === 403 || res.status === 501) {
       const res2 = await fetch(cam.url, {
-        method: "GET", cache: "no-store", signal: ctl.signal,
+        method: "HEAD", cache: "no-store", signal: ctl.signal,
         headers: { Range: "bytes=0-0" }
       });
       return res2.ok || res2.status === 206;
