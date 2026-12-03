@@ -570,6 +570,12 @@ const cameras = [
     "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Balaikota_PTZ.stream/playlist.m3u8"
   },
   {
+    "name": "Simpang Mandala Krida (PTZ)",
+    "lat": -7.797693605585319,
+    "lng": 110.38498739881717,
+    "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Mandala_Krida_PTZ.stream/playlist.m3u8"
+  },
+  {
     "name": "Simpang Basen",
     "lat": -7.820469226095182,
     "lng": 110.40082275730018,
@@ -796,12 +802,6 @@ const cameras = [
     "lat": -7.797292136759732,
     "lng": 110.356416259686,
     "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Letjen_Suprapto_KS_Tubun_View_Utara.stream/playlist.m3u8"
-  },
-  {
-    "name": "Simpang Glagahsari (PTZ)",
-    "lat": -7.801783237222689,
-    "lng": 110.38907480148295,
-    "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Glagahsari_PTZ.stream/playlist.m3u8"
   },
   {
     "name": "Simpang Gramedia V. Utara-Timur",
