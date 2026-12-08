@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://cctvjogja.pages.dev/jogjakota/" />
 
   <!-- HLS -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4"></script>
 
   <style>
     /* =====================
@@ -162,6 +162,29 @@
 
     .status-dot.online  { background: var(--ok); animation: none; box-shadow: 0 0 0 4px rgba(52, 211, 153, .2); }
     .status-dot.offline { background: var(--bad); animation: none; box-shadow: 0 0 0 4px rgba(239, 68, 68, .2); }
+
+    /* =====================
+       LIST MESSAGE
+    ===================== */
+    .list-msg {
+      padding: 18px 8px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .list-msg button {
+      margin-top: 12px;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .list-msg button:hover { background: var(--surface-2); }
 
     /* =====================
        SEARCH
@@ -322,244 +345,54 @@
 /* =============================
    DATA CCTV
 ============================= */
-const rawLinks = `
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Gedongkuning.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Glagahsari.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Glagahsari_PTZ.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Gramedia_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Ibu_Ruswo.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Gambiran1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Gambiran2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_JlMentriSupeno.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_JlMentriSupeno2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_JoktengWetan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_KyaiMojo.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_KyaiMojo2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_PasarGading1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_PasarGading2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Pingit1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Pingit2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Pingit3.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Pingit4.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_Pingit5.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_SopMerah1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_SopMerah2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_SugengJeroni1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Lampu_Merah_SugengJeroni2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Mantrigawen_PTZ.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Parkiran_Ngabean.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Pasar_Demangan_View_Selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Pasar_Telo_PTZ.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_S4_Bausasran.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Amongrogo_View_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Atmosukarto.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Balaikota_PTZ.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Balaikota_View_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Balaikota_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Basen.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Borobudur_Plaza.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_DeBritto_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Demangan_View_Selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Demangan_View_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Demangan_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Galeria_TimurSelatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Gambiran_View_Barat.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Gambiran_View_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Gondomanan_View_Selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_JatiKencana.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Jogokariyan_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Letjen_Suprapto_KS_Tubun_View_Selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Letjen_Suprapto_KS_Tubun_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Mandala_Krida_PTZ.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Melia_Purosani.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Pasar_Telo_View_Selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Pasar_Telo_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Patangpuluhan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Rejowinangun_View_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Tegalgendu.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Terban_View_Barat.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Terban_View_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Terban_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Tugu.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Wirosaban_View_Barat.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Wirosaban_View_Selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Wirosaban_View_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Wirosaban_View_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_UST.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Utara-Timur_Gardena_Jl_Urip%20Sumoharjo_V_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_apmd.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_bpk.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_gondomanan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_gramedia.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_jlagran.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_jogokaryan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_joktengkulon.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_joktengwetan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_kmnol.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_mirota.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_permata.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_pkumuh.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_sentul.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_serangan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_simpangsgm.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_tamansari.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_tungkak.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_tunjung.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_ukdw.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_wirobrajan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/balaikota/Balaikota_Gerbang_Masuk_Utara_View_Timur-Luar.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/balaikota/Balaikota_Gerbang_Timur_PKK_View_Selatan-Luar.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/balaikota/Balaikota_Gerbang_Timur_PKK_View_Utara-Luar.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/bpbd/BPBD_gajahwong2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/bpbd/BPBD_kaliwinongo.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/bpbd/BPBD_ngentak.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/dprd-kota/depan-dprd-pos-security.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/dprd-kota/depan-dprd-v-selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/dprd-kota/depan-dprd-v-utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kecamatan/KemMJ-JalanSelatanKemantren.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kecamatan/KemMJ-PendopoKemantren.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kecamatan/KemMJ-TimurKemantren.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/ANPR-Jl-Ahmad-Jazuli.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/ANPR-Jl-FM-Noto-Gardu-Aniem.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/ANPR-Jl-FM-Noto-McDonalds.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/ANPR-Jl-FM-Noto-Raminten.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/ANPR-Jl-Wardhani.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/ANPR-Jl-Yos-Sudarso.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/ANPR-Simpang-Gramedia-V-Timur_Ex-Jl-Prau.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/Jl-Juadi.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/Jl-Nyoman-Oka.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/kotabaru/Jl-Sajiono.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_10_Kepatihan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_11_Terang_Bulan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_12_Ramayana.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_13_Gunungmas.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_1_Selatan_Teteg.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_21_Utara_Inna_Malioboro.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_22_Simpang_Pajeksan_Suryatmajan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_24_Simpang_Reksobayan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_2_Depan_Toko_Subur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_23_Depan_BPD_Kepatihan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_30_Pasar_Beringharjo.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_3_Depan_Dispar.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_4_Depan_DPRD.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_5_Perwakilan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_6_Mall_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_7_Mall_Selatan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_8_Mutiara_Lama.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/Malioboro_9_Mutiara_Baru.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/NolKm_GdAgung.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/NolKm_Timur.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/malioboro/NolKm_Utara.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/margo-utomo/Gowongan-Lor.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/margo-utomo/Optic-Tugu.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/margo-utomo/Selatan-Olive.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/margo-utomo/Toko-Cat-Wahyu.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/margo-utomo/Wijaya-Baru-Travel.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/margo-utomo/Wisma-Ratih.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_brontokusuman_blkgKel_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_bumen.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_gajahwong_edupark_1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_gajahwong_edupark_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_gajahwong_edupark_3.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_gunungketur_1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_gunungketur_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_jopraban_1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_jopraban_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_jopraban_3.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_klitren_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_pakudaya_pakuncen_1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_pakudaya_pakuncen_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_segoro_amarto_tegalrejo_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_semaki_1.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/rthp/rthp_semaki_2.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/tps-liar/S3_Jl_Mas%20Suharto-Jl_Tegalpanggung.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/tps-liar/S3_Jl_Mas%20Suharto-Jl_Tukangan.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Mirota_View_Barat.stream/playlist.m3u8
-https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_JatiKencana_Fix.stream/playlist.m3u8
-`;
+const API_URL = "https://jogjakota.nezuka.indevs.in/api/";
+const STATIC_URL = "../data/jogjakota.json";
+let cameras = [];
 
-/* =============================
-   PARSE & SORT
-============================= */
+async function loadList(link) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const res = await fetch(link, { cache: "no-store", signal: ctl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data
+              : (data && (Array.isArray(data.cameras) ? data.cameras
+              : Array.isArray(data.result) ? data.result : null));
+    if (!arr) throw new Error("Format data tidak valid");
+    return arr.filter(c => c && c.name).flatMap(c =>
+      Object.keys(c)
+        .filter(k => /^(url|link)\d*$/.test(k) && c[k])
+        .map(k => ({ name: String(c.name).trim(), url: String(c[k]).trim() }))
+    );
+  } finally {
+    clearTimeout(t);
+  }
+}
 
-const NO_SPLIT = new Set(["McDonalds", "McDonald"]);
+async function fetchCameras() {
+  const [live, backup] = await Promise.allSettled([loadList(API_URL), loadList(STATIC_URL)]);
+  const list = [
+    ...(live.status === "fulfilled" ? live.value : []),
+    ...(backup.status === "fulfilled" ? backup.value : [])
+  ];
+  if (live.status === "rejected") {
+    console.warn("Worker gagal:", live.reason);
+    if (!list.length) throw live.reason;
+  }
+  const seen = new Set();
+  const count = {};
+  return list
+    .filter(c => c.url && !seen.has(c.url) && seen.add(c.url))
+    .map(c => {
+      const n = count[c.name] = (count[c.name] || 0) + 1;
+      return n > 1 ? { name: c.name + " (" + n + ")", url: c.url } : c;
+    });
+}
 
-const CAMEL1 = /([a-z])([A-Z])/g;
-const CAMEL2 = /([A-Z])([A-Z][a-z])/g;
-
-const seenUrls = new Set();
-const cameras = rawLinks
-  .split("\n")
-  .map(l => l.trim())
-  .filter(Boolean)
-  .map(url => {
-    if (seenUrls.has(url)) return null;
-    seenUrls.add(url);
-
-    const parts = url.split("/");
-    const folder = parts[parts.length - 2];
-
-    let name = folder.replace(/\.stream$/, "");
-
-    try { name = decodeURIComponent(name); } catch {}
-
-    name = name.replace(/[_-]/g, " ");
-
-    name = name
-      .split(" ")
-      .map(w => {
-        if (!w || NO_SPLIT.has(w)) return w;
-        return w.replace(CAMEL1, "$1 $2").replace(CAMEL2, "$1 $2");
-      })
-      .join(" ");
-
-    name = name.replace(/\s+/g, " ").trim();
-
-    name = name
-      .replace(/^atcs\s+/i, "")
-      .replace(/^rthp\s+/i, "")
-      .replace(/^malioboro\s+/i, "Malioboro ")
-      .replace(/^bpbd\s+/i, "BPBD ")
-      .replace(/^balaikota\s+/i, "Balaikota ")
-      .replace(/^kecamatan\s+/i, "Kecamatan ")
-      .trim();
-
-name = name
-  .split(" ")
-  .map(w => {
-    if (!w) return w;
-    if (/[A-Z]/.test(w)) return w;
-    return w.charAt(0).toUpperCase() + w.slice(1);
-  })
-  .join(" ");
-
-const UPPERCASE_WORDS = {
-  "Anpr": "ANPR",
-  "Apmd": "APMD",
-  "Atcs": "ATCS",
-  "Bpbd": "BPBD",
-  "Bpk": "BPK",
-  "Dprd": "DPRD",
-  "Ptz": "PTZ",
-  "Tpr": "TPR",
-  "Ukdw": "UKDW",
-  "Upt": "UPT",
-  "Pkk": "PKK",
-  "Rsu": "RSU",
-  "Rsud": "RSUD",
-  "Smp": "SMP",
-  "Sma": "SMA",
-  "Sd": "SD",
-};
-name = name
-  .split(" ")
-  .map(w => UPPERCASE_WORDS[w] || w)
-  .join(" ");
-
-    return { name, url };
-  })
-  .filter(Boolean)
-  .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+function sortCameras() {
+  cameras.sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
+}
 
 /* =============================
    ELEMENT REFERENCES
@@ -733,9 +566,42 @@ function renderCameraList(list) {
   });
 }
 
-renderCameraList(cameras);
-checkAllStatuses();
-statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+async function initCameras() {
+  camList.innerHTML = '<div class="list-msg">Memuat daftar kamera...</div>';
+  try {
+    cameras = await fetchCameras();
+  } catch (err) {
+    console.error("Gagal memuat data kamera:", err);
+    camList.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "list-msg";
+    box.textContent = "Gagal memuat daftar kamera.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Coba lagi";
+    retry.onclick = initCameras;
+    box.appendChild(document.createElement("br"));
+    box.appendChild(retry);
+    camList.appendChild(box);
+    return;
+  }
+
+  sortCameras();
+
+  if (!cameras.length) {
+    camList.innerHTML = '<div class="list-msg">Tidak ada kamera tersedia.</div>';
+    return;
+  }
+
+  const q = searchBox.value.toLowerCase();
+  renderCameraList(q ? cameras.filter(cam => cam.name.toLowerCase().includes(q)) : cameras);
+  checkAllStatuses();
+  if (!statusInterval && !document.hidden) {
+    statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+  }
+}
+
+initCameras();
 
 /* =============================
    SEARCH HANDLER

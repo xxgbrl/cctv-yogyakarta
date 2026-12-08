@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://cctvjogja.pages.dev/sleman/" />
 
   <!-- HLS -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4"></script>
 
   <style>
     /* =====================
@@ -162,6 +162,29 @@
 
     .status-dot.online  { background: var(--ok); animation: none; box-shadow: 0 0 0 4px rgba(52, 211, 153, .2); }
     .status-dot.offline { background: var(--bad); animation: none; box-shadow: 0 0 0 4px rgba(239, 68, 68, .2); }
+
+    /* =====================
+       LIST MESSAGE
+    ===================== */
+    .list-msg {
+      padding: 18px 8px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .list-msg button {
+      margin-top: 12px;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .list-msg button:hover { background: var(--surface-2); }
 
     /* =====================
        SEARCH
@@ -322,24 +345,54 @@
 /* =============================
    DATA CCTV
 ============================= */
-const cameras = [
-  { name: "Perempatan Godean Arah Selatan", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/524559704910938140590513.m3u8" },
-  { name: "Pertigaan UIN", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/032278190806133512572736.m3u8" },
-  { name: "Amplaz Arah Timur", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/624286194033618649155563.m3u8" },
-  { name: "Pospol Jombor", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/245993371803374753849150.m3u8" },
-  { name: "Pelemgurih 1", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/710715987663948483731029.m3u8" },
-  { name: "Pertigaan Maguwo 1", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/206298812007526786499421.m3u8" },
-  { name: "Jembatan Krasak Arah Magelang", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/964709525328892941170893.m3u8" },
-  { name: "Prambanan Arah Klaten 1", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/294652610113860954611144.m3u8" },
-  { name: "Jembatan Krasak Arah Jogja", url: "https://ant.slemankab.go.id/CCTVLUARPEMDA/streams/162174530279439010500716.m3u8" },
-];
+const API_URL = "https://slemankab.nezuka.indevs.in/api/";
+const STATIC_URL = "../data/sleman.json";
+let cameras = [];
 
-/* =============================
-   SORT A-Z
-============================= */
-cameras.sort((a, b) =>
-  a.name.toLowerCase().localeCompare(b.name.toLowerCase())
-);
+async function loadList(link) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const res = await fetch(link, { cache: "no-store", signal: ctl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data
+              : (data && (Array.isArray(data.cameras) ? data.cameras
+              : Array.isArray(data.result) ? data.result : null));
+    if (!arr) throw new Error("Format data tidak valid");
+    return arr.filter(c => c && c.name).flatMap(c =>
+      Object.keys(c)
+        .filter(k => /^(url|link)\d*$/.test(k) && c[k])
+        .map(k => ({ name: String(c.name).trim(), url: String(c[k]).trim() }))
+    );
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function fetchCameras() {
+  const [live, backup] = await Promise.allSettled([loadList(API_URL), loadList(STATIC_URL)]);
+  const list = [
+    ...(live.status === "fulfilled" ? live.value : []),
+    ...(backup.status === "fulfilled" ? backup.value : [])
+  ];
+  if (live.status === "rejected") {
+    console.warn("Worker gagal:", live.reason);
+    if (!list.length) throw live.reason;
+  }
+  const seen = new Set();
+  const count = {};
+  return list
+    .filter(c => c.url && !seen.has(c.url) && seen.add(c.url))
+    .map(c => {
+      const n = count[c.name] = (count[c.name] || 0) + 1;
+      return n > 1 ? { name: c.name + " (" + n + ")", url: c.url } : c;
+    });
+}
+
+function sortCameras() {
+  cameras.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+}
 
 /* =============================
    ELEMENT REFERENCES
@@ -517,9 +570,42 @@ function renderCameraList(list) {
   });
 }
 
-renderCameraList(cameras);
-checkAllStatuses();
-statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+async function initCameras() {
+  camList.innerHTML = '<div class="list-msg">Memuat daftar kamera...</div>';
+  try {
+    cameras = await fetchCameras();
+  } catch (err) {
+    console.error("Gagal memuat data kamera:", err);
+    camList.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "list-msg";
+    box.textContent = "Gagal memuat daftar kamera.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Coba lagi";
+    retry.onclick = initCameras;
+    box.appendChild(document.createElement("br"));
+    box.appendChild(retry);
+    camList.appendChild(box);
+    return;
+  }
+
+  sortCameras();
+
+  if (!cameras.length) {
+    camList.innerHTML = '<div class="list-msg">Tidak ada kamera tersedia.</div>';
+    return;
+  }
+
+  const q = searchBox.value.toLowerCase();
+  renderCameraList(q ? cameras.filter(cam => cam.name.toLowerCase().includes(q)) : cameras);
+  checkAllStatuses();
+  if (!statusInterval && !document.hidden) {
+    statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+  }
+}
+
+initCameras();
 
 /* =============================
    SEARCH HANDLER
@@ -584,7 +670,6 @@ document.addEventListener("visibilitychange", () => {
   const userRef = ref(db, "online/" + uid);
   set(userRef, { t: Date.now() });
   onDisconnect(userRef).remove();
-  setInterval(() => set(userRef, { t: Date.now() }), 15000);
   const presenceInterval = setInterval(() => set(userRef, { t: Date.now() }), 15000);
   window.addEventListener("beforeunload", () => clearInterval(presenceInterval));
 </script>

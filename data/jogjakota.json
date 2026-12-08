@@ -360,6 +360,18 @@ const cameras = [
     "link": "https://cctvjss.jogjakota.go.id/rthp/rthp_klitren_2.stream/playlist.m3u8"
   },
   {
+    "name": "RTHP Gunungketur 1",
+    "lat": -7.798514511635184,
+    "lng": 110.37587821483612,
+    "link": "https://cctvjss.jogjakota.go.id/rthp/rthp_gunungketur_1.stream/playlist.m3u8"
+  },
+  {
+    "name": "RTHP Gunungketur 2",
+    "lat": -7.799409389904506,
+    "lng": 110.37850946122491,
+    "link": "https://cctvjss.jogjakota.go.id/rthp/rthp_gunungketur_2.stream/playlist.m3u8"
+  },
+  {
     "name": "RTHP Brontokusuman (blkg Kel) 2",
     "lat": -7.823094663198694,
     "lng": 110.36960304501743,
@@ -802,6 +814,12 @@ const cameras = [
     "lat": -7.797292136759732,
     "lng": 110.356416259686,
     "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Letjen_Suprapto_KS_Tubun_View_Utara.stream/playlist.m3u8"
+  },
+  {
+    "name": "Simpang Glagahsari (PTZ)",
+    "lat": -7.801783237222689,
+    "lng": 110.38907480148295,
+    "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Glagahsari_PTZ.stream/playlist.m3u8"
   },
   {
     "name": "Simpang Gramedia V. Utara-Timur",

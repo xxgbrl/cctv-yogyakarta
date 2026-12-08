@@ -13,7 +13,7 @@
   <link rel="canonical" href="https://cctvjogja.pages.dev/bantul/" />
 
   <!-- HLS -->
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4"></script>
 
   <style>
     /* =====================
@@ -162,6 +162,29 @@
 
     .status-dot.online  { background: var(--ok); animation: none; box-shadow: 0 0 0 4px rgba(52, 211, 153, .2); }
     .status-dot.offline { background: var(--bad); animation: none; box-shadow: 0 0 0 4px rgba(239, 68, 68, .2); }
+
+    /* =====================
+       LIST MESSAGE
+    ===================== */
+    .list-msg {
+      padding: 18px 8px;
+      text-align: center;
+      color: var(--muted);
+    }
+
+    .list-msg button {
+      margin-top: 12px;
+      min-height: 46px;
+      padding: 0 20px;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface);
+      color: var(--text);
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .list-msg button:hover { background: var(--surface-2); }
 
     /* =====================
        SEARCH
@@ -322,58 +345,54 @@
 /* =============================
    DATA CCTV
 ============================= */
-const cameras = [
-  { name: "Bendung Klegen", url: "https://stream.bantulkab.go.id/memfs/a293d997-0258-4317-ac84-0b1bc4abf14c.m3u8" },
-  { name: "Bendung Merdiko Niten", url: "https://stream.bantulkab.go.id/memfs/803b3df5-f009-4b2a-8984-be6618cf9f54.m3u8" },
-  { name: "Bundaran Srandakan", url: "https://stream.bantulkab.go.id/memfs/3685768a-94ea-4ac4-aef1-1a91dd1a3c1e.m3u8" },
-  { name: "Gerbang Pemda II Manding View Selatan", url: "https://stream.bantulkab.go.id/memfs/bd7c1728-f86f-4a7b-b759-82c7320f5040.m3u8" },
-  { name: "Gerbang Pemda II Manding View Utara", url: "https://stream.bantulkab.go.id/memfs/488d8a30-d485-4532-90be-dbd5655f2b24.m3u8" },
-  { name: "Lapangan Paseban Bantul", url: "https://stream.bantulkab.go.id/memfs/4a6651bb-759c-454a-816a-791beee22af8.m3u8" },
-  { name: "Makam Kotagede - Bangsal Dudo", url: "https://stream.bantulkab.go.id/memfs/39144c71-b7e0-42f9-8362-a33c669ee3f1.m3u8" },
-  { name: "Makam Kotagede - Halaman Masjid", url: "https://stream.bantulkab.go.id/memfs/d3b48e44-5438-4d8e-88b1-cbaa094e7a26.m3u8" },
-  { name: "Makam Kotagede - Kalurahan Jagalan", url: "https://stream.bantulkab.go.id/memfs/fabc5c97-17be-4c1b-93a2-fdf5b3bc03e1.m3u8" },
-  { name: "Makam Kotagede - Sendang", url: "https://stream.bantulkab.go.id/memfs/e09992bf-ce95-4fbf-baba-95a79dd722f2.m3u8" },
-  { name: "Makam Pajimatan Imogiri - Masjid", url: "https://stream.bantulkab.go.id/memfs/703d77ac-dbd0-47d9-9cec-ea9700e1287a.m3u8" },
-  { name: "Makam Pajimatan Imogiri - Tangga Atas", url: "https://stream.bantulkab.go.id/memfs/20870ab0-03fa-49f3-b499-382acc94a676.m3u8" },
-  { name: "Makam Pajimatan Imogiri - Tangga Tengah", url: "https://stream.bantulkab.go.id/memfs/d1c5cf69-703a-4db0-8bf1-bed3a6f144b2.m3u8" },
-  { name: "Makam Pajimatan Imogiri - Terminal View Selatan", url: "https://stream.bantulkab.go.id/memfs/96cf71a7-c6d6-4634-acf3-43dbc47ce84e.m3u8" },
-  { name: "Masjid Agung - Ruang Bermain 01", url: "https://stream.bantulkab.go.id/memfs/e7cc3b8e-74da-44e6-a6c9-783fe6e9cfd5.m3u8" },
-  { name: "Masjid Agung - Ruang Bermain 02", url: "https://stream.bantulkab.go.id/memfs/b3ac084f-c75c-45d4-a093-717e997cc478.m3u8" },
-  { name: "Masjid Agung - Ruang Bermain 03", url: "https://stream.bantulkab.go.id/memfs/d1bd78e1-0a23-4d08-a47f-84f9e1fae9ca.m3u8" },
-  { name: "Masjid Agung - Ruang Bermain 04", url: "https://stream.bantulkab.go.id/memfs/ac18010c-1051-4749-af35-03c3d18e0d5f.m3u8" },
-  { name: "Pasar Bantul", url: "https://stream.bantulkab.go.id/memfs/2acc430a-a201-43a4-bc2c-a98eef05f786.m3u8" },
-  { name: "Simpang Gose View Barat Daya", url: "https://stream.bantulkab.go.id/memfs/6dffc8de-cd16-4caa-a161-1fed712ea8f8.m3u8" },
-  { name: "Simpang Gose View Tenggara", url: "https://stream.bantulkab.go.id/memfs/758afeb5-8281-4053-ba95-5c12d41ef3a1.m3u8" },
-  { name: "Simpang Gose View Timur Laut", url: "https://stream.bantulkab.go.id/memfs/0ab0421e-9bcd-4cea-8022-aef0d92e784f.m3u8" },
-  { name: "Simpang Jejeran View Selatan", url: "https://stream.bantulkab.go.id/memfs/5b08c057-2b07-4b17-a49e-40d1f58cc3b7.m3u8" },
-  { name: "Simpang Jejeran View Utara", url: "https://stream.bantulkab.go.id/memfs/b9a3b5ad-9404-43db-a91a-f369eeef511a.m3u8" },
-  { name: "Simpang Klodran View Barat", url: "https://stream.bantulkab.go.id/memfs/918ae1a2-4073-450c-9742-202f70cac18a.m3u8" },
-  { name: "Simpang Klodran View Selatan", url: "https://stream.bantulkab.go.id/memfs/d595eb28-2232-4eb5-936a-9508dac6a179.m3u8" },
-  { name: "Simpang Klodran View Utara", url: "https://stream.bantulkab.go.id/memfs/e53ccfe9-dc51-4e99-8106-d8aeca971f16.m3u8" },
-  { name: "Simpang Korpri View Barat", url: "https://stream.bantulkab.go.id/memfs/38fe6b1c-2563-4c03-bc81-6737c9e4b48c.m3u8" },
-  { name: "Simpang Korpri View Selatan", url: "https://stream.bantulkab.go.id/memfs/f33a4a0f-2746-408e-88ec-55c83b625b78.m3u8" },
-  { name: "Simpang Lima Bejen View Barat", url: "https://stream.bantulkab.go.id/memfs/6f2e19d8-0269-4c9d-a9e6-60ebdb285900.m3u8" },
-  { name: "Simpang Lima Bejen View Timur Selatan", url: "https://stream.bantulkab.go.id/memfs/0628dbb6-e7f0-4b07-afae-171693e8520a.m3u8" },
-  { name: "Simpang Lima Bejen View Utara", url: "https://stream.bantulkab.go.id/memfs/ddb035fe-5450-4f43-8cca-a7510f333540.m3u8" },
-  { name: "Simpang Palbapang View Barat", url: "https://stream.bantulkab.go.id/memfs/d1123bc9-ea65-4d4a-86be-c123ad7b485b.m3u8" },
-  { name: "Simpang Palbapang View Selatan", url: "https://stream.bantulkab.go.id/memfs/f6654a21-2ab2-4a0f-937d-41fcd7ca6d13.m3u8" },
-  { name: "Simpang Palbapang View Timur", url: "https://stream.bantulkab.go.id/memfs/b617651b-1e25-410f-bc2b-2ae0a451d4f4.m3u8" },
-  { name: "Simpang Palbapang View Utara", url: "https://stream.bantulkab.go.id/memfs/3bc1bd0b-7861-4a83-b135-d3c23d4b3794.m3u8" },
-  { name: "Simpang Paseban View Barat", url: "https://stream.bantulkab.go.id/memfs/5de5699b-0227-44d8-99a4-bb513f8c2dbc.m3u8" },
-  { name: "Simpang Paseban View Selatan", url: "https://stream.bantulkab.go.id/memfs/d2728a49-8a62-4d02-903a-6467727853b5.m3u8" },
-  { name: "Simpang Paseban View Utara", url: "https://stream.bantulkab.go.id/memfs/c7bf64d5-9248-4cba-a944-c6ec425674d0.m3u8" },
-  { name: "Stadion Sultan Agung - Pintu Masuk", url: "https://stream.bantulkab.go.id/memfs/b7497d14-7eb8-4f17-97b5-efe710616c2c.m3u8" },
-  { name: "Stadion Sultan Agung - Timur Stadion View Barat", url: "https://stream.bantulkab.go.id/memfs/0ea9cc1a-743a-4cfe-b7ff-496917206924.m3u8" },
-  { name: "Stadion Sultan Agung - Timur Stadion View Timur", url: "https://stream.bantulkab.go.id/memfs/959e2ea1-9f3e-4263-8063-5be53f605429.m3u8" },
-  { name: "Tanjakan Cinomati", url: "https://stream.bantulkab.go.id/memfs/26db46a5-6347-4c2e-9c2e-be99e5a4eb09.m3u8" }
-];
+const API_URL = "https://bantulkab.nezuka.indevs.in/api/";
+const STATIC_URL = "../data/bantul.json";
+let cameras = [];
 
-/* =============================
-   SORT A-Z
-============================= */
-cameras.sort((a, b) =>
-  a.name.toLowerCase().localeCompare(b.name.toLowerCase())
-);
+async function loadList(link) {
+  const ctl = new AbortController();
+  const t = setTimeout(() => ctl.abort(), 10000);
+  try {
+    const res = await fetch(link, { cache: "no-store", signal: ctl.signal });
+    if (!res.ok) throw new Error("HTTP " + res.status);
+    const data = await res.json();
+    const arr = Array.isArray(data) ? data
+              : (data && (Array.isArray(data.cameras) ? data.cameras
+              : Array.isArray(data.result) ? data.result : null));
+    if (!arr) throw new Error("Format data tidak valid");
+    return arr.filter(c => c && c.name).flatMap(c =>
+      Object.keys(c)
+        .filter(k => /^(url|link)\d*$/.test(k) && c[k])
+        .map(k => ({ name: String(c.name).trim(), url: String(c[k]).trim() }))
+    );
+  } finally {
+    clearTimeout(t);
+  }
+}
+
+async function fetchCameras() {
+  const [live, backup] = await Promise.allSettled([loadList(API_URL), loadList(STATIC_URL)]);
+  const list = [
+    ...(live.status === "fulfilled" ? live.value : []),
+    ...(backup.status === "fulfilled" ? backup.value : [])
+  ];
+  if (live.status === "rejected") {
+    console.warn("Worker gagal:", live.reason);
+    if (!list.length) throw live.reason;
+  }
+  const seen = new Set();
+  const count = {};
+  return list
+    .filter(c => c.url && !seen.has(c.url) && seen.add(c.url))
+    .map(c => {
+      const n = count[c.name] = (count[c.name] || 0) + 1;
+      return n > 1 ? { name: c.name + " (" + n + ")", url: c.url } : c;
+    });
+}
+
+function sortCameras() {
+  cameras.sort((a, b) => a.name.toLowerCase().localeCompare(b.name.toLowerCase()));
+}
 
 /* =============================
    ELEMENT REFERENCES
@@ -551,9 +570,42 @@ function renderCameraList(list) {
   });
 }
 
-renderCameraList(cameras);
-checkAllStatuses();
-statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+async function initCameras() {
+  camList.innerHTML = '<div class="list-msg">Memuat daftar kamera...</div>';
+  try {
+    cameras = await fetchCameras();
+  } catch (err) {
+    console.error("Gagal memuat data kamera:", err);
+    camList.innerHTML = "";
+    const box = document.createElement("div");
+    box.className = "list-msg";
+    box.textContent = "Gagal memuat daftar kamera.";
+    const retry = document.createElement("button");
+    retry.type = "button";
+    retry.textContent = "Coba lagi";
+    retry.onclick = initCameras;
+    box.appendChild(document.createElement("br"));
+    box.appendChild(retry);
+    camList.appendChild(box);
+    return;
+  }
+
+  sortCameras();
+
+  if (!cameras.length) {
+    camList.innerHTML = '<div class="list-msg">Tidak ada kamera tersedia.</div>';
+    return;
+  }
+
+  const q = searchBox.value.toLowerCase();
+  renderCameraList(q ? cameras.filter(cam => cam.name.toLowerCase().includes(q)) : cameras);
+  checkAllStatuses();
+  if (!statusInterval && !document.hidden) {
+    statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+  }
+}
+
+initCameras();
 
 /* =============================
    SEARCH HANDLER
@@ -618,7 +670,6 @@ document.addEventListener("visibilitychange", () => {
   const userRef = ref(db, "online/" + uid);
   set(userRef, { t: Date.now() });
   onDisconnect(userRef).remove();
-  setInterval(() => set(userRef, { t: Date.now() }), 15000);
   const presenceInterval = setInterval(() => set(userRef, { t: Date.now() }), 15000);
   window.addEventListener("beforeunload", () => clearInterval(presenceInterval));
 </script>

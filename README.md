@@ -26,23 +26,25 @@ Platform sederhana untuk memantau kamera CCTV publik di seluruh wilayah **Daerah
 
 ```
 cctv-yogyakarta/
-├── index.html              # Halaman utama (pemilihan wilayah)
-├── peta/                   # Peta CCTV semua wilayah (Leaflet)
+├── index.html
+├── data/
+│   ├── bantul.json
+│   ├── jogjakota.json
+│   ├── jogjaprov.json
+│   ├── sleman.json
+│   └── gunungkidul.json
+├── peta/
 │   ├── index.html
-│   ├── prov.json           # Data kamera (group per kamera)
-│   ├── bantul.json         # Kabupaten Bantul
-│   ├── kota.json           # Kota Yogyakarta
-│   ├── gunkid.json         # Kabupaten Gunungkidul
-│   └── pin.png             # Ikon pin kamera
-├── jogjakota/              # CCTV Kota Yogyakarta - Server 1
-├── jogjakota2/             # CCTV Kota Yogyakarta - Server 2
-├── bantul/                 # CCTV Kabupaten Bantul - Server 1
-├── bantul2/                # CCTV Kabupaten Bantul - Server 2
-├── sleman/                 # CCTV Kabupaten Sleman - Server 1
-├── sleman2/                # CCTV Kabupaten Sleman - Server 2
-├── kulonprogo2/            # CCTV Kabupaten Kulon Progo - Server 2
-├── gunungkidul/            # CCTV Kabupaten Gunungkidul - Server 1
-├── gunungkidul2/           # CCTV Kabupaten Gunungkidul - Server 2
+│   └── pin.png
+├── jogjakota/
+├── jogjakota2/
+├── bantul/
+├── bantul2/
+├── sleman/
+├── sleman2/
+├── kulonprogo2/
+├── gunungkidul/
+├── gunungkidul2/
 ├── about.html
 ├── contact.html
 ├── privacy-policy.html
@@ -58,6 +60,9 @@ cctv-yogyakarta/
 - 🎥 Streaming CCTV publik real-time via HLS (m3u8)
 - 🔍 Pencarian kamera per wilayah
 - 🗺️ Peta interaktif semua kamera, bisa difilter per grup
+- 📍 Kamera tanpa lokasi dikelompokkan per daerah
+- 🌧️ Radar hujan (data BMKG) di halaman peta
+- 🔁 Daftar kamera gabungan dari API dan file statis
 - 📱 Responsif — mobile & desktop friendly
 - ⚡ Ringan, tanpa framework, pure HTML/CSS/JS
 - 🌙 Dark mode by default
@@ -73,6 +78,8 @@ Seluruh stream CCTV berasal dari sumber **publik resmi**:
 - [bantulkab.go.id](https://bantulkab.go.id/cctv)
 - [24jam.slemankab.go.id](https://24jam.slemankab.go.id)
 - [app-smartcity.gunungkidulkab.go.id](https://app-smartcity.gunungkidulkab.go.id/cctv)
+
+Data radar hujan bersumber dari [BMKG Stasiun Meteorologi Yogyakarta](https://stamet-yogya.bmkg.go.id).
 
 Website ini **tidak menyimpan, merekam, atau memodifikasi** data video apapun. Seluruh stream tetap berada di server masing-masing instansi penyedia.
 

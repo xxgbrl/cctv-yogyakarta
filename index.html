@@ -428,7 +428,7 @@
         </div>
       </div>
 
-      <div>Terakhir update: 05 Desember 2026</div>
+      <div>Manual update: 08 Desember 2026</div>
     </div>
 
   </div>
@@ -569,7 +569,44 @@
       return probe(url, "GET", GET_TIMEOUT);
     }
 
+    const API_BY_KEY = {
+      bantul:      "https://bantulkab.nezuka.indevs.in/api/",
+      jogjakota:   "https://jogjakota.nezuka.indevs.in/api/",
+      sleman:      "https://slemankab.nezuka.indevs.in/api/",
+      gunungkidul: "https://gunungkidulkab.nezuka.indevs.in/api/"
+    };
+
+    async function getCamerasFromApi(api) {
+      const ctl = new AbortController();
+      const timer = setTimeout(() => ctl.abort(), GET_TIMEOUT);
+      try {
+        const res = await fetch(api, { signal: ctl.signal, cache: "no-store" });
+        if (!res.ok) throw new Error("gagal");
+        const data = await res.json();
+        const arr = Array.isArray(data) ? data : ((data && (data.cameras || data.result)) || []);
+        return arr.flatMap(x => Object.keys(x || {})
+          .filter(k => /^(url|link)\d*$/.test(k) && x[k])
+          .map(k => String(x[k]).trim()));
+      } finally {
+        clearTimeout(timer);
+      }
+    }
+
+    async function getMergedCameras(key) {
+      const [live, backup] = await Promise.allSettled([
+        getCamerasFromApi(API_BY_KEY[key]),
+        getCamerasFromApi("data/" + key + ".json")
+      ]);
+      const list = [
+        ...(live.status === "fulfilled" ? live.value : []),
+        ...(backup.status === "fulfilled" ? backup.value : [])
+      ];
+      if (live.status === "rejected" && !list.length) throw live.reason;
+      return [...new Set(list)];
+    }
+
     async function getCameras(c) {
+      if (API_BY_KEY[c.key]) return getMergedCameras(c.key);
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), GET_TIMEOUT);
       try {

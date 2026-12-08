@@ -53,16 +53,12 @@
     }
 
     * { box-sizing: border-box; }
-
     html { font-size: 17px; -webkit-text-size-adjust: 100%; }
-
     a { color: inherit; }
     button { font: inherit; }
-
     :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 
     @keyframes pulse { 0%, 100% { opacity: 1; } 50% { opacity: .35; } }
-
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation: none !important; transition: none !important; }
     }
@@ -158,27 +154,6 @@
       color: var(--muted);
       font-size: .95rem;
     }
-
-    .github-link {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      color: var(--text);
-      text-decoration: none;
-      font-size: .95rem;
-      font-weight: 600;
-      min-height: 46px;
-      border: 1px solid var(--border);
-      border-radius: 999px;
-      background: var(--surface-2);
-      padding: 0 18px;
-      margin-top: 4px;
-      transition: border-color 0.15s;
-    }
-
-    .github-link:hover { border-color: var(--accent); }
-
-    .github-link svg { flex-shrink: 0; }
 
     .divider {
       border: none;
