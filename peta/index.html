@@ -401,14 +401,14 @@
   let mapFitted = false;
 
   const PIN_SRC = 'pin.png';
-  const PIN_H = 25;
+  const PIN_H = 20;
   const makePinIcon = w => L.icon({
     iconUrl: PIN_SRC,
     iconSize: [w, PIN_H],
     iconAnchor: [w / 2, PIN_H],
     popupAnchor: [0, -PIN_H + 4]
   });
-  let pinIcon = makePinIcon(Math.round(PIN_H * 0.75));
+  let pinIcon = makePinIcon(Math.round(PIN_H * 0.7));
   const pinReady = new Promise(resolve => {
     const img = new Image();
     img.onload = () => {
@@ -1432,7 +1432,7 @@
         cloudLayer = L.imageOverlay(frame.url, frame.bounds, {
           crossOrigin: 'anonymous',
           pane: 'cloud',
-          opacity: 0.5,
+          opacity: 0.35,
           attribution: 'Radar: <a href="https://stamet-yogya.bmkg.go.id" target="_blank" rel="noopener">BMKG</a>'
         });
         cloudLayer.on('error', () => showToast('Gambar radar gagal dimuat.'));
