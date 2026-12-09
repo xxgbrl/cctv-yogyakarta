@@ -584,9 +584,12 @@
         if (!res.ok) throw new Error("gagal");
         const data = await res.json();
         const arr = Array.isArray(data) ? data : ((data && (data.cameras || data.result)) || []);
-        return arr.flatMap(x => Object.keys(x || {})
-          .filter(k => /^(url|link)\d*$/.test(k) && x[k])
-          .map(k => String(x[k]).trim()));
+        return arr.flatMap(x => {
+          x = x || {};
+          const keys = Object.keys(x).filter(k => /^(url|link)\d*$/.test(k) && x[k]);
+          const urls = keys.length ? keys.map(k => x[k]) : (x.hls_url ? [x.hls_url] : []);
+          return urls.map(u => String(u).trim());
+        });
       } finally {
         clearTimeout(timer);
       }

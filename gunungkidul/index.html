@@ -360,11 +360,11 @@ async function loadList(link) {
               : (data && (Array.isArray(data.cameras) ? data.cameras
               : Array.isArray(data.result) ? data.result : null));
     if (!arr) throw new Error("Format data tidak valid");
-    return arr.filter(c => c && c.name).flatMap(c =>
-      Object.keys(c)
-        .filter(k => /^(url|link)\d*$/.test(k) && c[k])
-        .map(k => ({ name: String(c.name).trim(), url: String(c[k]).trim() }))
-    );
+    return arr.filter(c => c && c.name).flatMap(c => {
+      const keys = Object.keys(c).filter(k => /^(url|link)\d*$/.test(k) && c[k]);
+      const urls = keys.length ? keys.map(k => c[k]) : (c.hls_url ? [c.hls_url] : []);
+      return urls.map(u => ({ name: String(c.name).trim(), url: String(u).trim() }));
+    });
   } finally {
     clearTimeout(t);
   }
