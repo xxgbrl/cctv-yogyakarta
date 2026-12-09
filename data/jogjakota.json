@@ -1,4 +1,4 @@
-const cameras = [
+[
   {
     "name": "Simpang APMD (PTZ)",
     "lat": -7.791971853164589,
@@ -917,4 +917,4 @@ const cameras = [
     "lng": 110.35251060338831,
     "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_JatiKencana_Fix.stream/playlist.m3u8"
   }
-];
+]
