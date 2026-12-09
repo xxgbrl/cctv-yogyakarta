@@ -428,7 +428,7 @@
         </div>
       </div>
 
-      <div>Manual update: 08 Desember 2026</div>
+      <div>Manual update: 09 Desember 2026</div>
     </div>
 
   </div>
@@ -578,7 +578,7 @@
 
     async function getCamerasFromApi(api) {
       const ctl = new AbortController();
-      const timer = setTimeout(() => ctl.abort(), GET_TIMEOUT);
+      const timer = setTimeout(() => ctl.abort(), 5000);
       try {
         const res = await fetch(api, { signal: ctl.signal, cache: "no-store" });
         if (!res.ok) throw new Error("gagal");

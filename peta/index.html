@@ -627,18 +627,6 @@
     });
   }
 
-  async function loadMerged(src) {
-    const [live, backup] = await Promise.allSettled([
-      loadSource(src),
-      loadSource({ ...src, link: '../data/' + src.file + '.json' })
-    ]);
-    if (live.status === 'rejected') console.warn('Worker gagal: ' + src.file, live.reason);
-    const a = live.status === 'fulfilled' ? live.value : [];
-    const b = backup.status === 'fulfilled' ? backup.value : [];
-    if (!a.length && !b.length && live.status === 'rejected') throw live.reason;
-    return [...a, ...b.map(c => ({ ...c, isStatic: true }))];
-  }
-
   function dedupeCameras(list) {
     const key = u => String(u).trim();
     const seen = new Set(list.filter(c => !c.isStatic).flatMap(c => camUrls(c).map(key)));
@@ -661,54 +649,74 @@
   async function loadCameras() {
     showBanner('Memuat data kamera...');
     try {
-      const results = await Promise.allSettled(ACTIVE_SOURCES.map(loadMerged));
+      let liveDone = false;
+      const livePromise = Promise.allSettled(ACTIVE_SOURCES.map(loadSource))
+        .then(r => { liveDone = true; return r; });
+      const backups = await Promise.all(ACTIVE_SOURCES.map(src =>
+        loadSource({ ...src, link: '../data/' + src.file + '.json' })
+          .then(list => list.map(c => ({ ...c, isStatic: true })))
+          .catch(err => { console.warn('File statis gagal: ' + src.file, err); return []; })
+      ));
+      if (!liveDone && backups.some(l => l.length)) await applyData(backups.flat(), []);
+
+      const lives = await livePromise;
       const failed = [];
-      const seen = new Set();
-      cameras = [];
-      noLocCams = [];
-
       const loaded = [];
-      results.forEach((r, i) => {
-        if (r.status !== 'fulfilled') {
-          console.error('Gagal memuat ' + ACTIVE_SOURCES[i].file + ':', r.reason);
-          failed.push(ACTIVE_SOURCES[i].file);
-          return;
+      lives.forEach((r, i) => {
+        if (r.status === 'fulfilled') loaded.push(...r.value);
+        else {
+          console.warn('Worker gagal: ' + ACTIVE_SOURCES[i].file, r.reason);
+          if (!backups[i].length) failed.push(ACTIVE_SOURCES[i].file);
         }
-        loaded.push(...r.value);
       });
+      loaded.push(...backups.flat());
 
-      const unique = dedupeCameras(loaded);
-      [...unique.filter(c => !c.noLocation), ...unique.filter(c => c.noLocation)].forEach(cam => {
-        let slug = cam.slug, n = 2;
-        while (seen.has(slug)) slug = cam.slug + '#' + (n++);
-        seen.add(slug);
-        (cam.noLocation ? noLocCams : cameras).push({ ...cam, slug });
-      });
-
-      if (!cameras.length && !noLocCams.length) {
-        showBanner(failed.length
-          ? 'Gagal memuat: ' + failed.join(', ')
-          : 'Tidak ada kamera valid di file data', true);
-        return;
+      while (!noLocModal.hidden || [...markers.values()].some(m => m.marker.isPopupOpen())) {
+        await new Promise(r => setTimeout(r, 2000));
       }
-
-      dataLoaded = true;
-      searchBox.disabled = false;
-      sortGroup.disabled = false;
-      groupBtn.disabled = false;
-      hideBanner();
-      if (failed.length) showToast('Gagal memuat: ' + failed.join(', '), 6000);
-
-      populateGroupOptions();
-      await pinReady;
-      applyFilterAndRender({ fit: true });
-
-      checkAllStatuses();
-      setInterval(checkAllStatuses, STATUS_INTERVAL);
+      await applyData(loaded, failed);
     } catch (err) {
       console.error('Gagal memuat data kamera:', err);
       showBanner('Gagal memuat data kamera: ' + err.message, true);
     }
+  }
+
+  let statusTimer = null;
+  async function applyData(loaded, failed) {
+    const seen = new Set();
+    cameras = [];
+    noLocCams = [];
+    const unique = dedupeCameras(loaded);
+    [...unique.filter(c => !c.noLocation), ...unique.filter(c => c.noLocation)].forEach(cam => {
+      let slug = cam.slug, n = 2;
+      while (seen.has(slug)) slug = cam.slug + '#' + (n++);
+      seen.add(slug);
+      (cam.noLocation ? noLocCams : cameras).push({ ...cam, slug });
+    });
+
+    if (!cameras.length && !noLocCams.length) {
+      showBanner(failed.length
+        ? 'Gagal memuat: ' + failed.join(', ')
+        : 'Tidak ada kamera valid di file data', true);
+      return;
+    }
+
+    dataLoaded = true;
+    searchBox.disabled = false;
+    sortGroup.disabled = false;
+    groupBtn.disabled = false;
+    hideBanner();
+    if (failed.length) showToast('Gagal memuat: ' + failed.join(', '), 6000);
+
+    const chosenGroup = sortGroup.value;
+    populateGroupOptions();
+    sortGroup.value = chosenGroup;
+    syncGroupUI();
+    await pinReady;
+    applyFilterAndRender({ fit: true });
+
+    checkAllStatuses();
+    if (!statusTimer) statusTimer = setInterval(checkAllStatuses, STATUS_INTERVAL);
   }
 
   function populateGroupOptions() {

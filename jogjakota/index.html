@@ -370,16 +370,24 @@ async function loadList(link) {
   }
 }
 
-async function fetchCameras() {
-  const [live, backup] = await Promise.allSettled([loadList(API_URL), loadList(STATIC_URL)]);
-  const list = [
-    ...(live.status === "fulfilled" ? live.value : []),
-    ...(backup.status === "fulfilled" ? backup.value : [])
-  ];
+async function fetchCameras(onStatic) {
+  let liveDone = false;
+  const livePromise = Promise.allSettled([loadList(API_URL)]).then(r => { liveDone = true; return r[0]; });
+  const [backup] = await Promise.allSettled([loadList(STATIC_URL)]);
+  const saved = backup.status === "fulfilled" ? backup.value : [];
+  if (backup.status === "rejected") console.warn("File statis gagal:", backup.reason);
+  if (!liveDone && saved.length && onStatic) onStatic(mergeList(saved));
+
+  const live = await livePromise;
+  const list = [...(live.status === "fulfilled" ? live.value : []), ...saved];
   if (live.status === "rejected") {
     console.warn("Worker gagal:", live.reason);
     if (!list.length) throw live.reason;
   }
+  return mergeList(list);
+}
+
+function mergeList(list) {
   const seen = new Set();
   const count = {};
   return list
@@ -537,7 +545,6 @@ function closePlayer() {
 function renderCameraList(list) {
   camList.innerHTML = "";
   dotMap = {};
-  if (activeBtn && !document.contains(activeBtn)) activeBtn = null;
 
   list.forEach(cam => {
     const btn = document.createElement("div");
@@ -569,7 +576,7 @@ function renderCameraList(list) {
 async function initCameras() {
   camList.innerHTML = '<div class="list-msg">Memuat daftar kamera...</div>';
   try {
-    cameras = await fetchCameras();
+    cameras = await fetchCameras(list => { cameras = list; showCameras(); });
   } catch (err) {
     console.error("Gagal memuat data kamera:", err);
     camList.innerHTML = "";
@@ -586,6 +593,10 @@ async function initCameras() {
     return;
   }
 
+  showCameras();
+}
+
+function showCameras() {
   sortCameras();
 
   if (!cameras.length) {
