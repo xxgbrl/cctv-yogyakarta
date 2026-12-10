@@ -340,6 +340,9 @@
     @media (max-width: 700px), (max-height: 500px) {
       .cam-toggle { display: none; }
     }
+    .popup iframe { display: block; width: 100%; aspect-ratio: 16 / 9; border: 0; background: #000; }
+    .cam-status.youtube { color: #e02424; }
+    .cam-status.youtube .cam-status-dot { background: #e02424; }
   </style>
   </head>
   <body>
@@ -564,11 +567,22 @@
     finally { clearTimeout(t); }
   }
 
-  const STATUS_LABEL = { online: 'Online', offline: 'Offline', unknown: 'Mengecek…' };
+  const STATUS_LABEL = { online: 'Online', offline: 'Offline', unknown: 'Mengecek…', youtube: 'YouTube' };
+
+  function youtubeId(url) {
+    const m = /(?:youtu\.be\/|youtube(?:-nocookie)?\.com\/(?:watch\?(?:[^#]*&)?v=|live\/|embed\/|shorts\/))([\w-]{11})/.exec(url || '');
+    return m ? m[1] : null;
+  }
+
+  const REGIONS = {
+    sleman: 'Kabupaten Sleman', bantul: 'Kabupaten Bantul', gunungkidul: 'Kabupaten Gunungkidul',
+    kulonprogo: 'Kabupaten Kulon Progo', jogjakota: 'Kota Yogyakarta'
+  };
+  const regionName = g => g ? (REGIONS[String(g).toLowerCase().replace(/kabupaten|[^a-z]/g, '')] || g) : '';
 
   function refreshStatusBadges() {
     document.querySelectorAll('.cam-status[data-url]').forEach(el => {
-      const st = urlStatus.get(el.dataset.url) || 'unknown';
+      const st = youtubeId(el.dataset.url) ? 'youtube' : (urlStatus.get(el.dataset.url) || 'unknown');
       el.className = 'cam-status ' + st;
       const txt = el.querySelector('.cam-status-text');
       if (txt) txt.textContent = STATUS_LABEL[st];
@@ -583,6 +597,7 @@
   async function checkAllStatuses() {
     const methodByUrl = new Map();
     [...cameras, ...noLocCams].forEach(cam => camUrls(cam).forEach(u => {
+      if (youtubeId(u)) return;
       const m = (cam.statusMethod === 'GET' || needsGet(u)) ? 'GET' : 'HEAD';
       if (m === 'GET' || !methodByUrl.has(u)) methodByUrl.set(u, m);
     }));
@@ -619,6 +634,7 @@
       const m = /^(?:link|url)(\d*)$/.exec(k);
       if (m && c[k] && !o['url' + m[1]]) o['url' + m[1]] = c[k];
     });
+    if (c.group) o.group = c.group;
     if (!o.url && c.hls_url) o.url = c.hls_url;
     return o;
   }
@@ -646,7 +662,7 @@
         lng: located ? toCoord(c.lng) : null,
         noLocation: !located,
         alias: c.alias || c.name || 'CCTV',
-        group: src.group || c.group || 'Lainnya',
+        group: src.group || regionName(c.group) || 'Lainnya',
         statusMethod: String(src.statusMethod || c.statusMethod || (needsGet(c.url) ? 'GET' : 'HEAD')).toUpperCase(),
         slug:  c.slug || (src.file + ':' + (c.name || (String(c.lat) + ',' + String(c.lng))))
       };
@@ -683,6 +699,10 @@
           .then(list => list.map(c => ({ ...c, isStatic: true })))
           .catch(err => { console.warn('File statis gagal: ' + src.file, err); return []; })
       ));
+      const YOUTUBE_API = 'https://binamarga.nezuka.indevs.in/api/';
+      backups.push(await loadSource({ file: 'youtube', link: YOUTUBE_API })
+        .then(list => list.map(c => ({ ...c, isStatic: true })))
+        .catch(err => { console.warn('Worker YouTube gagal', err); return []; }));
       if (!liveDone && backups.some(l => l.length)) await applyData(backups.flat(), []);
 
       const lives = await livePromise;
@@ -879,7 +899,7 @@
       <div class="popup-body" id="popup-selector">
         <div class="popup-select">
           ${urls.map(({ url: u, label }) => {
-            const st = urlStatus.get(u) || 'unknown';
+            const st = youtubeId(u) ? 'youtube' : (urlStatus.get(u) || 'unknown');
             return `<button class="popup-select-btn" type="button" data-url="${escapeHtml(u)}">
             <span class="popup-select-label">${escapeHtml(label)}</span>
             <span class="cam-status ${st}" data-url="${escapeHtml(u)}"><span class="cam-status-dot"></span><span class="cam-status-text">${STATUS_LABEL[st]}</span></span>
@@ -917,6 +937,7 @@
   function stopStream(slug) {
     const hls = hlsInstances.get(slug);
     if (hls) { hls.destroy(); hlsInstances.delete(slug); }
+    document.querySelectorAll('iframe[data-slug]').forEach(f => { if (f.dataset.slug === String(slug)) f.remove(); });
   }
 
   function startStream(cam, popupEl, marker, targetUrl = cam.url) {
@@ -983,6 +1004,22 @@
       errBox.classList.add('show');
       leftBtn.classList.remove('spin');
     };
+
+    player.querySelector('iframe')?.remove();
+    const ytId = youtubeId(targetUrl);
+    if (ytId) {
+      videoEl.pause();
+      videoEl.removeAttribute('src');
+      videoEl.style.display = 'none';
+      const frame = document.createElement('iframe');
+      frame.dataset.slug = cam.slug;
+      frame.allow = 'autoplay; fullscreen; encrypted-media; picture-in-picture';
+      frame.allowFullscreen = true;
+      frame.referrerPolicy = 'strict-origin-when-cross-origin';
+      frame.src = 'https://www.youtube.com/embed/' + ytId + '?autoplay=1&mute=1&playsinline=1';
+      videoEl.after(frame);
+      return;
+    }
 
     let attempt = 0;
     const maxAttempts = cam.statusMethod === 'GET' ? 4 : 1;
