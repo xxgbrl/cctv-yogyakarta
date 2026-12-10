@@ -444,6 +444,18 @@
     "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_Balaikota_View_Utara.stream/playlist.m3u8"
   },
   {
+    "name": "Utara Balaikota V Gerbang Masuk",
+    "lat": null,
+    "lng": null,
+    "link": "https://cctvjss.jogjakota.go.id/balaikota/Balaikota_Utara_Balkot_V_Gerbang_Masuk.stream/playlist.m3u8"
+  },
+  {
+    "name": "Utara Balaikota V Timur",
+    "lat": null,
+    "lng": null,
+    "link": "https://cctvjss.jogjakota.go.id/balaikota/Balaikota_Utara_Balkot_V_Timur.stream/playlist.m3u8"
+  },
+  {
     "name": "Simpang Balaikota View Utara-Barat",
     "lat": -7.799684309682412,
     "lng": 110.39237916469575,
@@ -460,6 +472,12 @@
     "lat": -7.799709820932644,
     "lng": 110.3648718633361,
     "link": "https://cctvjss.jogjakota.go.id/malioboro/Malioboro_24_Simpang_Reksobayan.stream/playlist.m3u8"
+  },
+  {
+    "name": "Malioboro_Utara_Mall",
+    "lat": null,
+    "lng": null,
+    "link": "https://cctvjss.jogjakota.go.id/malioboro/Malioboro_25_Utara_Mall.stream/playlist.m3u8"
   },
   {
     "name": "Simpang Gedongkuning (PTZ)",
@@ -748,6 +766,18 @@
     "lat": -7.820772059437312,
     "lng": 110.36169728101575,
     "link": "https://cctvjss.jogjakota.go.id/kecamatan/KemMJ-JalanSelatanKemantren.stream/playlist.m3u8"
+  },
+  {
+    "name": "KemNG-Wahid Hasyim V Selatan",
+    "lat": null,
+    "lng": null,
+    "link": "https://cctvjss.jogjakota.go.id/kecamatan/KemNG-Wahid_Hasyim_V_Selatan.stream/playlist.m3u8"
+  },
+  {
+    "name": "KemNG-Wahid Hasyim V Utara",
+    "lat": null,
+    "lng": null,
+    "link": "https://cctvjss.jogjakota.go.id/kecamatan/KemNG-Wahid_Hasyim_V_Utara.stream/playlist.m3u8"
   },
   {
     "name": "Simpang Wirosaban View Selatan",
