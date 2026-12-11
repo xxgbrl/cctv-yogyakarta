@@ -702,6 +702,18 @@
     "url": "https://stream.gunungkidulkab.go.id:8888/ef457611-e5a1-4c09-a703-60e587011e50/index.m3u8"
   },
   {
+    "name": "TPR Gunung Api Purba",
+    "lat": -7.842746,
+    "lng": 110.537892,
+    "url": "https://stream.gunungkidulkab.go.id:8888/8a1ad017-eb39-414f-8ee9-a1e0352d50cf/index.m3u8"
+  },
+  {
+    "name": "TPR Embung Nglanggeran",
+    "lat": -7.846496,
+    "lng": 110.546541,
+    "url": "https://stream.gunungkidulkab.go.id:8888/512ec9e5-d3c9-49cb-a08b-235e6d83adf0/index.m3u8"
+  },
+  {
     "name": "Pemantauan Area Barat Kabupaten Gunungkidul",
     "lat": null,
     "lng": null,

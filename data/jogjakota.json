@@ -946,5 +946,17 @@
     "lat": -7.7814478939660825,
     "lng": 110.35251060338831,
     "link": "https://cctvjss.jogjakota.go.id/atcs/ATCS_Simpang_JatiKencana_Fix.stream/playlist.m3u8"
+  },
+  {
+    "name": "Kali Belik 2 (Utara)",
+    "lat": -7.78068812065364,
+    "lng": 110.38086712497146,
+    "link": "https://cctvjss.jogjakota.go.id/bpbd/BPBD_belik2_utara.stream/playlist.m3u8"
+  },
+  {
+    "name": "Kali Belik 1 (Selatan)",
+    "lat": -7.7813950147650575,
+    "lng": 110.38066327298345,
+    "link": "https://cctvjss.jogjakota.go.id/bpbd/BPBD_belik1_selatan.stream/playlist.m3u8"
   }
 ]
