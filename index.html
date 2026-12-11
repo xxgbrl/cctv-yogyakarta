@@ -598,7 +598,7 @@
     async function getMergedCameras(key) {
       const [live, backup] = await Promise.allSettled([
         getCamerasFromApi(API_BY_KEY[key]),
-        getCamerasFromApi("data/" + key + ".json")
+        getCamerasFromApi("https://backup-static.nezuka.indevs.in/api/" + key + ".json")
       ]);
       const list = [
         ...(live.status === "fulfilled" ? live.value : []),
