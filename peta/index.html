@@ -611,7 +611,8 @@
   { file: 'bantul',      link: 'https://bantulkab.nezuka.indevs.in/api/',      group: 'Kabupaten Bantul', hidden: false },
   { file: 'jogjakota',   link: 'https://jogjakota.nezuka.indevs.in/api/',      group: 'Kota Yogyakarta', hidden: false },
   { file: 'sleman',      link: 'https://slemankab.nezuka.indevs.in/api/',      group: 'Kabupaten Sleman', hidden: false },
-  { file: 'gunungkidul', link: 'https://gunungkidulkab.nezuka.indevs.in/api/', group: 'Kabupaten Gunungkidul', statusMethod: 'GET', hidden: false }
+  { file: 'gunungkidul', link: 'https://gunungkidulkab.nezuka.indevs.in/api/', group: 'Kabupaten Gunungkidul', statusMethod: 'GET', hidden: false },
+  { file: 'binamarga',   link: 'https://binamarga.nezuka.indevs.in/api/',     static: false, hidden: false }
   ];
   const ACTIVE_SOURCES = SOURCES.filter(src => !src.hidden);
 
@@ -694,15 +695,11 @@
       let liveDone = false;
       const livePromise = Promise.allSettled(ACTIVE_SOURCES.map(loadSource))
         .then(r => { liveDone = true; return r; });
-      const backups = await Promise.all(ACTIVE_SOURCES.map(src =>
+      const backups = await Promise.all(ACTIVE_SOURCES.map(src => src.static === false ? [] :
         loadSource({ ...src, link: '../data/' + src.file + '.json' })
           .then(list => list.map(c => ({ ...c, isStatic: true })))
           .catch(err => { console.warn('File statis gagal: ' + src.file, err); return []; })
       ));
-      const YOUTUBE_API = 'https://binamarga.nezuka.indevs.in/api/';
-      backups.push(await loadSource({ file: 'youtube', link: YOUTUBE_API })
-        .then(list => list.map(c => ({ ...c, isStatic: true })))
-        .catch(err => { console.warn('Worker YouTube gagal', err); return []; }));
       if (!liveDone && backups.some(l => l.length)) await applyData(backups.flat(), []);
 
       const lives = await livePromise;
