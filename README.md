@@ -27,12 +27,6 @@ Platform sederhana untuk memantau kamera CCTV publik di seluruh wilayah **Daerah
 ```
 cctv-yogyakarta/
 ├── index.html
-├── data/
-│   ├── bantul.json
-│   ├── jogjakota.json
-│   ├── jogjaprov.json
-│   ├── sleman.json
-│   └── gunungkidul.json
 ├── peta/
 │   ├── index.html
 │   └── pin.png
