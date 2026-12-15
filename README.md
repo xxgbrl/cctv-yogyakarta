@@ -27,18 +27,19 @@ Platform sederhana untuk memantau kamera CCTV publik di seluruh wilayah **Daerah
 ```
 cctv-yogyakarta/
 ├── index.html
-├── peta/
+├── peta
 │   ├── index.html
 │   └── pin.png
-├── jogjakota/
-├── jogjakota2/
-├── bantul/
-├── bantul2/
-├── sleman/
-├── sleman2/
-├── kulonprogo2/
-├── gunungkidul/
-├── gunungkidul2/
+├── jogjakota
+├── jogjakota2
+├── bantul
+├── bantul2
+├── sleman
+├── sleman2
+├── kulonprogo2
+├── gunungkidul
+├── gunungkidul2
+├── youtube
 ├── about.html
 ├── contact.html
 ├── privacy-policy.html
@@ -72,6 +73,7 @@ Seluruh stream CCTV berasal dari sumber **publik resmi**:
 - [bantulkab.go.id](https://bantulkab.go.id/cctv)
 - [24jam.slemankab.go.id](https://24jam.slemankab.go.id)
 - [app-smartcity.gunungkidulkab.go.id](https://app-smartcity.gunungkidulkab.go.id/cctv)
+- [binamarga.pu.go.id](https://binamarga.pu.go.id/cctv-non-tol)
 
 Data radar hujan bersumber dari [BMKG Stasiun Meteorologi Yogyakarta](https://stamet-yogya.bmkg.go.id).
 
