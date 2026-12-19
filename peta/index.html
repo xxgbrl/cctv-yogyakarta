@@ -608,7 +608,7 @@
   }
 
   const SOURCES = [
-  { file: 'jogjaprov',   link: 'https://jogjaprov.nezuka.indevs.in/api/', hidden: true },
+  { file: 'jogjaprov',   link: 'https://jogjaprov.backup-static.nezuka.indevs.in/api/', hidden: false },
   { file: 'bantul',      link: 'https://bantulkab.nezuka.indevs.in/api/',      group: 'Kabupaten Bantul', hidden: false },
   { file: 'jogjakota',   link: 'https://jogjakota.nezuka.indevs.in/api/',      group: 'Kota Yogyakarta', hidden: false },
   { file: 'sleman',      link: 'https://slemankab.nezuka.indevs.in/api/',      group: 'Kabupaten Sleman', hidden: false },
@@ -627,6 +627,10 @@
   }
 
   function normalizeCam(c) {
+    if (c && c.attributes) {
+      const a = c.attributes;
+      c = { name: a.name, alias: a.alias_name, url: a.stream_url, lat: a.lat, lng: a.lng, group: a.group_name };
+    }
     const o = {
       name: c.name,
       lat: c.lat !== undefined ? c.lat : c.latitude,
@@ -636,8 +640,9 @@
       const m = /^(?:link|url)(\d*)$/.exec(k);
       if (m && c[k] && !o['url' + m[1]]) o['url' + m[1]] = c[k];
     });
-    if (c.group) o.group = c.group;
-    if (!o.url && c.hls_url) o.url = c.hls_url;
+	if (c.group || c.group_name) o.group = c.group || c.group_name;
+	if (c.alias || c.alias_name) o.alias = c.alias || c.alias_name;
+	if (!o.url && (c.hls_url || c.stream_url)) o.url = c.hls_url || c.stream_url;
     return o;
   }
 
@@ -651,7 +656,7 @@
     const res = await fetch(src.link, { cache: 'no-store', signal: AbortSignal.timeout(10000) });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     const data = parseCameraText(await res.text());
-    const arr = Array.isArray(data) ? data : (data && Array.isArray(data.cameras) ? data.cameras : (data && Array.isArray(data.result) ? data.result : null));
+    const arr = Array.isArray(data) ? data : (data && Array.isArray(data.cameras) ? data.cameras : (data && Array.isArray(data.result) ? data.result : (data && Array.isArray(data.data) ? data.data : null)));
     if (!arr) throw new Error('format tidak valid');
 
     const all = arr.filter(Boolean).map(normalizeCam).filter(c => c.url);

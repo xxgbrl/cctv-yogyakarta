@@ -321,270 +321,32 @@
 /* =============================
    DATA CCTV
 ============================= */
-const rawLinks = `
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/AmbarukmoPlazaBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/AmbarukmoPlazaTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Babarsari1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Babarsari2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/BanyumiliKabupaten1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/BanyumiliKabupaten2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/BKPPSlemanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/BP4SlemanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Bundaran_UGM1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Bundaran_UGM2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Bundaran_UGM3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DenggungBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DenggungSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DenggungTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DenggungUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanDinasKBSlemanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanDinkesSleman.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanPMKSleman.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanPuskesmasCangkringanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanPuskesmasCangkringanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanPusSeyegan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanPusSeyegan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanSMP2Berbah.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DepanSMP2BerbahTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DisbudSleman.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DishubSlemanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DishubSlemanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DisparSlemanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DisperindagSlemanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DisperindagSlemanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DistanSlemanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DistanSlemanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DLHSlemanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DLHSlemanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DPUSlemanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/DPUSlemanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/FlyOver_JomborBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/FlyOver_JomborTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/FlyOver_JomborUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/GORKlebengan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/GORPangukanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/GudangObatBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/GudangObatTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/JalanCandiGebangTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/JalanMerbabu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/JembatanKrasakJogja.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/JembatanKrasakMagelang.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanBanyurejoSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanBanyurejoUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanMargokatonSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanMargokatonUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanMargomulyo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanSelomartaniSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanSelomartaniUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanSendangadi.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanSidomoyoUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanSumberrahayu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanTirtoadiSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanTirtoadiUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanTridadiSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanTridadiUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KalurahanTrihanggo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KapanewonDepok1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KapanewonDepok2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KapanewonMinggir.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KapanewonSeyegan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KapanewonSeyegan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KominfoSlemanBelakangBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KominfoSlemanBelakangTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/KP2KSSlemanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/LapanganPemdaSlemanSelatan4.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/LapDenggungSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/LapDenggungUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/MandalaSeyeganBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/MandalaSeyeganTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/MasjidAgungSlemanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/MasjidAgungSlemanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PantauanMerapi_Bronggang.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PantauanMerapi_Cangkringan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PantauanMerapi_Ngandong.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PantauanMerapi_Turgo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PasarCebonganSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PatungElangStadionMaguwoharjo1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PatungElangStadionMaguwoharjo2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PendowoSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PendowoUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PengadilanSlemanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Beran1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Beran2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Beran3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_DemakIjo1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_DemakIjo2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_DemakIjo3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Godean1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Godean2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Monjali.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Munggur1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Munggur2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Pelemgurih1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Pelemgurih2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Pelemgurih3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Seyegan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Tempel1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_Tempel2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_UPN1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Perempatan_UPN2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PerempatanPatran.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PerempatanStan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PerempatanTajem.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PerpusSlemanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Pertigaan_Bantulan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Pertigaan_Bantulan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Pertigaan_Maguwo1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Pertigaan_Maguwo2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Pertigaan_Minggir.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Pertigaan_PasarGamping.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Pertigaan_UIN.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanBapedaSlemanBarat1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanBapedaSlemanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanBapedaSlemanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanLapDenggungBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanLapDenggungTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanPangukan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanPangukan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanPangukan3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanStadionMaguwoharjo1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanStadionMaguwoharjo2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanStadionMaguwoharjo3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PertigaanStadionMaguwoharjo4.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PosPolisi_Jombor.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PosPolisiJantiBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PosPolisiJantiTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Proliman_Prambanan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Proliman_Prambanan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PuskesmasMoyudanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PuskesmasMoyudanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PuskesmasNgemplak2Barat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PuskesmasNgemplak2Timur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PusTempel1A.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/PusTempel1B.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/RSUDMorangan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/RSUDMorangan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/RumahDinasBupatiSlemanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SekdaSlemanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SekdaSlemanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SelokanKabupaten1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SelokanKabupaten2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/Simpang_Kolombo1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangBalangan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangBalangan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangBarekSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangBarekUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangCebonganSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangCitroli.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangDamaiPalagan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangGedonganSleman.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangJambon1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangJambon2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangKarangasem.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangKronggahan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangKronggahan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangKronggahan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPasarHewan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPasarHewan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPasarSleman1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPasarSleman2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPasarSleman3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPerumnas1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPerumnas2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPrambanan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangPrambanan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangSeturan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangSeturan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangTantular1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangTantular2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangWahidHasyim1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SimpangWahidHasyim2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/SlemanCityHall.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/StadionMaguwoharjoHalaman.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TamanDenggung1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TamanDenggung2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TamanDenggung3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TempelBawah1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TempelBawah2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TempelBawah3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TuguKaliurang.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TuguKaliurangJogja.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TuguKaliurangWisma.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TuguKlampisMoyudan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/TuguKlampisMoyudan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/UPN1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/UPN2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kominfosleman/streams/UPN3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewBreksi.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewBukitKlangon.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewCandiBoko.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewCandiIjo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewCandiSambisari.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewGunungMerapi.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewTambakboyo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/BandaraBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/BandaraSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/BandaraTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Bantulan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Beran.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Besi.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Condongcatur2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/CondongcaturTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/CondongcaturUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/DamaiTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Denggung.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Gamping.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/GampingBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/GampingSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/GampingTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Jujur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Kamdanen.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Kentungan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/KentunganBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/KentunganUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Maguwo1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Maguwo2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/MaguwoBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/MaguwoTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/MaguwoUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/MMUGM.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Monjali.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Pakem.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Patran.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Pelemgurih1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Pelemgurih2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Pogung.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Prambanan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Prambanan_TC.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/ProlimanBogem.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/RadenRonggo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/SelokanMataram.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/SeturanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/SeturanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/SeturanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Tempel1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Tempel_TC.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/UIN2.stream.m3u8
-`;
+const API_URL = "https://slemankab2.backup-static.nezuka.indevs.in/api/";
+
+async function fetchCameras() {
+  const res = await fetch(API_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const json = await res.json();
+  const list = Array.isArray(json)
+    ? json
+    : (Object.values(json || {}).find(Array.isArray) || []);
+  const seen = new Set();
+  return list
+    .filter(c => c && typeof c.stream_url === "string" && c.stream_url.trim())
+    .map(c => {
+      const alias = typeof c.alias_name === "string" ? c.alias_name.trim() : "";
+      const name = typeof c.name === "string" ? c.name.trim() : "";
+      return { name: alias || name, url: c.stream_url.trim() };
+    })
+    .filter(c => !seen.has(c.url) && seen.add(c.url));
+}
 
 /* =============================
    PARSE & SORT
 ============================= */
-const cameras = rawLinks
-  .split("\n")
-  .map(l => l.trim())
-  .filter(Boolean)
-  .map(url => {
-    const match = url.match(/\/streams\/(.+?)\.stream/);
-    const rawName = match ? match[1] : url.split("/").pop().replace(/\.stream\.m3u8$/, "");
-    const name = rawName
-      .replace(/_/g, " ")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
-      .replace(/\s+/g, " ")
-      .trim();
-    return { name, url };
-  })
+let cameras = [];
+
+const sortCameras = list => list
   .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
 
 /* =============================
@@ -758,9 +520,19 @@ function renderCameraList(list) {
   });
 }
 
-renderCameraList(cameras);
-checkAllStatuses();
-statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+(async function initCameras() {
+  camList.innerHTML = '<div style="padding:12px;opacity:.7">Memuat daftar kamera...</div>';
+  try {
+    cameras = sortCameras(await fetchCameras());
+  } catch (err) {
+    console.error("Gagal ambil daftar kamera:", err);
+    camList.innerHTML = '<div style="padding:12px;opacity:.7">Gagal memuat daftar kamera. Coba refresh halaman.</div>';
+    return;
+  }
+  renderCameraList(cameras);
+  checkAllStatuses();
+  statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+})();
 
 /* =============================
    SEARCH HANDLER

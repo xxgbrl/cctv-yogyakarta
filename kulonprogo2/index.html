@@ -321,56 +321,32 @@
 /* =============================
    DATA CCTV
 ============================= */
-const rawLinks = `
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/AirMancur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/AlunAlunUtara1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/HalamanPemda.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/Karangnongko.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/KarangnongkoBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/KarangnongkoSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/KarangnongkoTengah.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/Kodim.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/LabKes.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/LapanganBasket.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/PojokTamanBermain.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/PojokTamanBermain2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/RBRA.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/TamanPemda.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/Terminal.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/TetegKulon.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/TetegWetan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-kp/streams/Watulunyu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Brosot.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/DemenGlagah.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/DemenGlagah_TC.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/GlagahBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/GlagahTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Ngeplang.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Sedayu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Siluwok.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/SiluwokTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/TambakBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Toyan.stream.m3u8
-`;
+const API_URL = "https://kulonprogo2.backup-static.nezuka.indevs.in/api/";
+
+async function fetchCameras() {
+  const res = await fetch(API_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const json = await res.json();
+  const list = Array.isArray(json)
+    ? json
+    : (Object.values(json || {}).find(Array.isArray) || []);
+  const seen = new Set();
+  return list
+    .filter(c => c && typeof c.stream_url === "string" && c.stream_url.trim())
+    .map(c => {
+      const alias = typeof c.alias_name === "string" ? c.alias_name.trim() : "";
+      const name = typeof c.name === "string" ? c.name.trim() : "";
+      return { name: alias || name, url: c.stream_url.trim() };
+    })
+    .filter(c => !seen.has(c.url) && seen.add(c.url));
+}
 
 /* =============================
    PARSE & SORT
 ============================= */
-const cameras = rawLinks
-  .split("\n")
-  .map(l => l.trim())
-  .filter(Boolean)
-  .map(url => {
-    const match = url.match(/\/streams\/(.+?)\.stream/);
-    const rawName = match ? match[1] : url.split("/").pop().replace(/\.stream\.m3u8$/, "");
-    const name = rawName
-      .replace(/_/g, " ")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
-      .replace(/\s+/g, " ")
-      .trim();
-    return { name, url };
-  })
+let cameras = [];
+
+const sortCameras = list => list
   .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
 
 /* =============================
@@ -544,9 +520,19 @@ function renderCameraList(list) {
   });
 }
 
-renderCameraList(cameras);
-checkAllStatuses();
-statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+(async function initCameras() {
+  camList.innerHTML = '<div style="padding:12px;opacity:.7">Memuat daftar kamera...</div>';
+  try {
+    cameras = sortCameras(await fetchCameras());
+  } catch (err) {
+    console.error("Gagal ambil daftar kamera:", err);
+    camList.innerHTML = '<div style="padding:12px;opacity:.7">Gagal memuat daftar kamera. Coba refresh halaman.</div>';
+    return;
+  }
+  renderCameraList(cameras);
+  checkAllStatuses();
+  statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+})();
 
 /* =============================
    SEARCH HANDLER

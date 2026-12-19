@@ -321,179 +321,32 @@
 /* =============================
    DATA CCTV
 ============================= */
-const rawLinks = `
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/AhmadJazuli.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/APMD.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/BPK.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Cendana.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/FMNoto.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/FMNotoAniem.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/FMNotoMcDonalds.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Gayam.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Gedongkuning.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Glagahsari.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/GlagahsariUtaraTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Gondomanan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Gramedia.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Gramedia2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Gramedia2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/GramediaTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/IbuRuswo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Jetis.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Jlagran.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/JogokariyanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/JogokariyanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/JoktengKulon.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/JoktengWetan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/JoktengWetanParis.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Juadi.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-sungai/streams/KaliGajahWong2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-sungai/streams/KaliNgentak.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-sungai/streams/KaliWinongo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/KarangTunggalBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/KarangTunggalTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/KMNol.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/KyaiMojo1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/KyaiMojoTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Mandalakrida.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Mantrigawen.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/MargoUtomo_GowonganLor.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/MargoUtomo_OpticTugu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/MargoUtomo_SelatanOlive.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/MargoUtomo_TokoCatWahyu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/MargoUtomo_WijayaBaruTravel.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/MargoUtomo_WismaRatih.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/MirotaKampus.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/NyomanKotabaru.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/ParkiranNgabean.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/PasarDemangan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/PasarTelo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Permata.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Pingit.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/PKUMuh.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Sajiono.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Sentul.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Serangan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_MenteriSupeno1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_MenteriSupeno2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_PasarGading2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_PasarGadingBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_Pingit1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_Pingit2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_Pingit3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_Pingit4.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_SugengJeroni1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Simpang_SugengJeroni2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangAmongrogoTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangBalaikotaBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangBalaikotaTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangBasenUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangBausasran.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangBorobudurPlaza.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangDeBritto.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangDemanganSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangDemanganTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangDemanganUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangGaleriaTImurSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangGambiranBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangGambiranTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangGondomananSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangJatikencana.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangMelia.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangPasarTeloSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangPasarTeloUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangPatangpuluhan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangRejowinangunTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangSGM.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangTerbanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangTerbanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangTerbanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SimpangTugu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SupraptoKSTubunSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/SupraptoKSTubunUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Tamansari.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Tegalgendu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Tungkak.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Tunjung.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/UKDW.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/UST.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Wardhani.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Warungboto1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Warungboto2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/Wirobrajan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/WirosabanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/WirosabanSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/WirosabanTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/WirosabanUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs-kota/streams/YosSudarso.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewAlunAlunKidul.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewDepanBeringharjo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewDepanGaruda.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewDepanMall.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewMangunan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewNolKilo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewSimpangTugu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewStasiunTugu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-public/streams/ViewTugu.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/BorobudurPlaza.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Demangan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/DemanganUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Gramedia1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Janti.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/JatiKencana.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/JatiKencanaBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Ketandan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/KetandanBarat.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Kleringan1.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Kleringan2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Kleringan3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Melia.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/MeliaTimur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Ngasem.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Tugu2.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/atcs/streams/Tugu3.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio10_Kepatihan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio11_TerangBulan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio12_Ramayana.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio13_GunungMas.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio1_SelatanTeteg.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio21_UtaraInnaGaruda.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio22_SimpangPajeksan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio23_Depan_BPD_Kepatihan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio24_SimpangReksobayan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio25_UtaraMall.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio2_DepanTokoSubur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio30_Beringharjo.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio3_DepanDispar.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio4_DepanDPRD.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio5_Perwakilan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio6_MallUtara.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio7_MallSelatan.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio8_MutiaraLama.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio9_MutiaraBaru.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio_NolKm_Timur.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio_NolKmGedungAgung.stream.m3u8
-https://cctv.jogjaprov.go.id/cctv-proxy/cctv-uptmalioboro/streams/UPTMalio_NolKmUtara.stream.m3u8
-`;
+const API_URL = "https://jogjakota2.backup-static.nezuka.indevs.in/api/";
+
+async function fetchCameras() {
+  const res = await fetch(API_URL, { cache: "no-store" });
+  if (!res.ok) throw new Error("HTTP " + res.status);
+  const json = await res.json();
+  const list = Array.isArray(json)
+    ? json
+    : (Object.values(json || {}).find(Array.isArray) || []);
+  const seen = new Set();
+  return list
+    .filter(c => c && typeof c.stream_url === "string" && c.stream_url.trim())
+    .map(c => {
+      const alias = typeof c.alias_name === "string" ? c.alias_name.trim() : "";
+      const name = typeof c.name === "string" ? c.name.trim() : "";
+      return { name: alias || name, url: c.stream_url.trim() };
+    })
+    .filter(c => !seen.has(c.url) && seen.add(c.url));
+}
 
 /* =============================
    PARSE & SORT
 ============================= */
-const cameras = rawLinks
-  .split("\n")
-  .map(l => l.trim())
-  .filter(Boolean)
-  .map(url => {
-    const match = url.match(/\/streams\/(.+?)\.stream/);
-    const rawName = match ? match[1] : url.split("/").pop().replace(/\.stream\.m3u8$/, "");
-    const name = rawName
-      .replace(/_/g, " ")
-      .replace(/([a-z])([A-Z])/g, "$1 $2")
-      .replace(/([A-Z])([A-Z][a-z])/g, "$1 $2")
-      .replace(/\s+/g, " ")
-      .trim();
-    return { name, url };
-  })
+let cameras = [];
+
+const sortCameras = list => list
   .sort((a, b) => a.name.localeCompare(b.name, undefined, { numeric: true, sensitivity: "base" }));
 
 /* =============================
@@ -667,9 +520,19 @@ function renderCameraList(list) {
   });
 }
 
-renderCameraList(cameras);
-checkAllStatuses();
-statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+(async function initCameras() {
+  camList.innerHTML = '<div style="padding:12px;opacity:.7">Memuat daftar kamera...</div>';
+  try {
+    cameras = sortCameras(await fetchCameras());
+  } catch (err) {
+    console.error("Gagal ambil daftar kamera:", err);
+    camList.innerHTML = '<div style="padding:12px;opacity:.7">Gagal memuat daftar kamera. Coba refresh halaman.</div>';
+    return;
+  }
+  renderCameraList(cameras);
+  checkAllStatuses();
+  statusInterval = setInterval(checkAllStatuses, 30 * 1000);
+})();
 
 /* =============================
    SEARCH HANDLER

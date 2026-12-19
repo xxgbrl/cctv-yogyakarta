@@ -304,7 +304,7 @@
             <span class="badge">cctv.jogjakota.go.id</span>
           </div>
         </a>
-        <a href="jogjakota2" class="card" data-disabled="true" data-note="Server tidak tersedia">
+        <a href="jogjakota2" class="card" data-disabled="false" data-note="Server tidak tersedia">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -323,7 +323,7 @@
             <span class="badge">bantulkab.go.id</span>
           </div>
         </a>
-        <a href="bantul2" class="card" data-disabled="true" data-note="Server tidak tersedia">
+        <a href="bantul2" class="card" data-disabled="false" data-note="Server tidak tersedia">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -342,7 +342,7 @@
             <span class="badge">24jam.slemankab.go.id</span>
           </div>
         </a>
-        <a href="sleman2" class="card" data-disabled="true" data-note="Server tidak tersedia">
+        <a href="sleman2" class="card" data-disabled="false" data-note="Server tidak tersedia">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -361,7 +361,7 @@
             <span class="badge">Server belum tersedia</span>
           </div>
         </div>
-        <a href="kulonprogo2" class="card" data-disabled="true" data-note="Server tidak tersedia">
+        <a href="kulonprogo2" class="card" data-disabled="false" data-note="Server tidak tersedia">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -380,7 +380,7 @@
             <span class="badge">app-smartcity.gunungkidulkab.go.id</span>
           </div>
         </a>
-        <a href="gunungkidul2" class="card" data-disabled="true" data-note="Server tidak tersedia">
+        <a href="gunungkidul2" class="card" data-disabled="false" data-note="Server tidak tersedia">
           <div class="left">
             <div class="region">Server 2</div>
             <span class="badge">cctv.jogjaprov.go.id</span>
@@ -439,7 +439,7 @@
         </div>
       </div>
 
-      <div>Manual update: 15 Desember 2026</div>
+      <div>Manual update: 19 Desember 2026</div>
     </div>
 
   </div>
@@ -580,12 +580,17 @@
       return probe(url, "GET", GET_TIMEOUT);
     }
 
-    const API_BY_KEY = {
-      bantul:      "https://bantulkab.nezuka.indevs.in/api/",
-      jogjakota:   "https://jogjakota.nezuka.indevs.in/api/",
-      sleman:      "https://slemankab.nezuka.indevs.in/api/",
-      gunungkidul: "https://gunungkidulkab.nezuka.indevs.in/api/"
-    };
+	const API_BY_KEY = {
+		bantul:      "https://bantulkab.nezuka.indevs.in/api/",
+		bantul2:      "https://bantul2.backup-static.nezuka.indevs.in/api/",
+		jogjakota:   "https://jogjakota.nezuka.indevs.in/api/",
+		jogjakota2:   "https://jogjakota2.backup-static.nezuka.indevs.in/api/",
+		sleman:      "https://slemankab.nezuka.indevs.in/api/",
+		sleman2:      "https://sleman2.backup-static.nezuka.indevs.in/api/",
+		gunungkidul: "https://gunungkidulkab.nezuka.indevs.in/api/",
+		gunungkidul2: "https://gunungkidul2.backup-static.nezuka.indevs.in/api/",
+		kulonprogo2:  "https://kulonprogo2.backup-static.nezuka.indevs.in/api/"
+	};
 
     async function getCamerasFromApi(api) {
       const ctl = new AbortController();
@@ -598,7 +603,7 @@
         return arr.flatMap(x => {
           x = x || {};
           const keys = Object.keys(x).filter(k => /^(url|link)\d*$/.test(k) && x[k]);
-          const urls = keys.length ? keys.map(k => x[k]) : (x.hls_url ? [x.hls_url] : []);
+          const urls = keys.length ? keys.map(k => x[k]) : (x.stream_url ? [x.stream_url] : (x.hls_url ? [x.hls_url] : []));
           return urls.map(u => String(u).trim());
         });
       } finally {
@@ -607,6 +612,7 @@
     }
 
     async function getMergedCameras(key) {
+      if (/2$/.test(key)) return [...new Set(await getCamerasFromApi(API_BY_KEY[key]))];
       const [live, backup] = await Promise.allSettled([
         getCamerasFromApi(API_BY_KEY[key]),
         getCamerasFromApi("https://backup-static.nezuka.indevs.in/api/" + key + ".json")
@@ -698,3 +704,4 @@
   </script>
 </body>
 </html>
+
