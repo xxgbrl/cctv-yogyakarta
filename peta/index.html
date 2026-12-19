@@ -8,9 +8,12 @@
 
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" />
+  <link rel="stylesheet" href="https://unpkg.com/leaflet.markercluster@1.5.3/dist/MarkerCluster.Default.css" />
   <link rel="canonical" href="https://cctvjogja.pages.dev/peta" />
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- HLS -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4"></script>
 
@@ -413,8 +416,29 @@
     `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png${CARTO_KEY ? '?key=' + CARTO_KEY : ''}`;
 
   L.tileLayer(cartoUrl('light_all'), {
-    subdomains: 'abcd', maxZoom: 20, attribution: cartoAttr
+    subdomains: 'abcd',
+    maxZoom: 20,
+    attribution: cartoAttr,
+    updateWhenIdle: true,
+    updateWhenZooming: false,
+    keepBuffer: 2,
+    crossOrigin: true
   }).addTo(map);
+
+  const markerLayer = (typeof L.markerClusterGroup === 'function')
+    ? L.markerClusterGroup({
+        chunkedLoading: true,
+        chunkInterval: 80,
+        chunkDelay: 30,
+        maxClusterRadius: 48,
+        animate: false,
+        animateAddingMarkers: false,
+        removeOutsideVisibleBounds: true,
+        showCoverageOnHover: false,
+        spiderfyOnMaxZoom: true,
+        zoomToBoundsOnClick: true
+      }).addTo(map)
+    : L.layerGroup().addTo(map);
 
   const markers = new Map();
   const hlsInstances = new Map();
@@ -592,19 +616,35 @@
 
   function applyUrlStatus(url, online) {
     urlStatus.set(url, online ? 'online' : 'offline');
-    refreshStatusBadges();
   }
 
+  let statusCheckRunning = false;
   async function checkAllStatuses() {
-    const methodByUrl = new Map();
-    [...cameras, ...noLocCams].forEach(cam => camUrls(cam).forEach(u => {
-      if (youtubeId(u)) return;
-      const m = (cam.statusMethod === 'GET' || needsGet(u)) ? 'GET' : 'HEAD';
-      if (m === 'GET' || !methodByUrl.has(u)) methodByUrl.set(u, m);
-    }));
-    await Promise.all([...methodByUrl].map(async ([u, method]) => {
-      applyUrlStatus(u, await checkStatus(u, method));
-    }));
+    if (statusCheckRunning || !dataLoaded || document.hidden) return;
+    statusCheckRunning = true;
+    try {
+      const methodByUrl = new Map();
+      [...cameras, ...noLocCams].forEach(cam => camUrls(cam).forEach(u => {
+        if (!u || youtubeId(u)) return;
+        const m = (cam.statusMethod === 'GET' || needsGet(u)) ? 'GET' : 'HEAD';
+        if (m === 'GET' || !methodByUrl.has(u)) methodByUrl.set(u, m);
+      }));
+
+      const entries = [...methodByUrl];
+      let next = 0;
+      const concurrency = 8;
+      const workers = Array.from({ length: Math.min(concurrency, entries.length) }, async () => {
+        while (next < entries.length) {
+          const index = next++;
+          const [url, method] = entries[index];
+          applyUrlStatus(url, await checkStatus(url, method));
+        }
+      });
+      await Promise.all(workers);
+      refreshStatusBadges();
+    } finally {
+      statusCheckRunning = false;
+    }
   }
 
   const SOURCES = [
@@ -1246,14 +1286,12 @@
       stopStream(cam.slug);
     });
 
-    marker.addTo(map);
-
     markers.set(cam.slug, { marker, cam });
     return marker;
   }
 
   function renderAll(list) {
-    markers.forEach(({ marker }) => map.removeLayer(marker));
+    markerLayer.clearLayers();
     markers.clear();
     retryState.forEach(s => clearTimeout(s.timer));
     retryState.clear();
@@ -1262,7 +1300,12 @@
 
     if (!list.length) return;
 
-    buildSpots(list).forEach(spot => buildMarker(spot));
+    const markerBatch = buildSpots(list).map(spot => buildMarker(spot));
+    if (typeof markerLayer.addLayers === 'function') {
+      markerLayer.addLayers(markerBatch);
+    } else {
+      markerBatch.forEach(marker => markerLayer.addLayer(marker));
+    }
   }
 
   function applyFilterAndRender(opts = {}) {
@@ -1535,7 +1578,7 @@
     clearBtn.classList.toggle('show', !!searchBox.value);
     if (searchBox.value && sortGroup.value) { sortGroup.value = ''; syncGroupUI(); }
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(() => applyFilterAndRender({ zoom: true }), 250);
+    searchTimer = setTimeout(() => applyFilterAndRender({ zoom: true }), 320);
   });
 
   clearBtn.addEventListener('click', () => {
@@ -1548,6 +1591,9 @@
   sortGroup.addEventListener('change', () => {
     applyFilterAndRender({ zoom: true });
   });
+
+  requestAnimationFrame(() => map.invalidateSize({ pan: false }));
+  window.addEventListener('resize', () => map.invalidateSize({ pan: false }));
 
   loadCameras();
   </script>
