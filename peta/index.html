@@ -681,7 +681,7 @@
       if (m && c[k] && !o['url' + m[1]]) o['url' + m[1]] = c[k];
     });
 	if (c.group || c.group_name) o.group = c.group || c.group_name;
-	if (c.alias || c.alias_name) o.alias = c.alias || c.alias_name;
+	if (c.alias || c.name_alias || c.alias_name) o.alias = c.alias || c.name_alias || c.alias_name;
 	if (!o.url && (c.hls_url || c.stream_url)) o.url = c.hls_url || c.stream_url;
     return o;
   }
