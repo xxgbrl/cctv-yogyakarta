@@ -439,7 +439,7 @@
         </div>
       </div>
 
-      <div>Manual update: 19 Desember 2026</div>
+      <div>Manual update: 20 Desember 2026</div>
     </div>
 
   </div>
@@ -514,7 +514,7 @@
   <script>
   (() => {
     const CACHE_KEY   = "cctv-online";
-    const TTL         = 30 * 1000;
+    const TTL         = 2 * 60 * 1000;
     const CONCURRENCY = 20;
     const HEAD_TIMEOUT = 8000;
     const GET_TIMEOUT  = 12000;
@@ -531,7 +531,21 @@
       if (badge) badge.textContent = note;
     });
 
-    const cards = [...document.querySelectorAll("a.card[href]:not(.map-card)")].map(a => {
+	const API_BY_KEY = {
+		bantul:      "https://bantulkab.nezuka.indevs.in/api/",
+		jogjakota:   "https://jogjakota.nezuka.indevs.in/api/",
+		sleman:      "https://slemankab.nezuka.indevs.in/api/",
+		gunungkidul: "https://gunungkidulkab.nezuka.indevs.in/api/",
+		jogjakota2:   "https://jogjakota2.backup-static.nezuka.indevs.in/api/",
+		bantul2:      "https://bantulkab2.backup-static.nezuka.indevs.in/api/",
+		sleman2:      "https://slemankab2.backup-static.nezuka.indevs.in/api/",
+		kulonprogo2:  "https://kulonprogo2.backup-static.nezuka.indevs.in/api/",
+		gunungkidul2: "https://gunungkidulkab2.backup-static.nezuka.indevs.in/api/"
+	};
+
+    const cards = [...document.querySelectorAll("a.card[href]:not(.map-card)")]
+      .filter(a => a.getAttribute("href") in API_BY_KEY)
+      .map(a => {
       const badge = a.querySelector(".badge");
       return {
         key: a.getAttribute("href"),
@@ -555,11 +569,13 @@
       const ctl = new AbortController();
       const timer = setTimeout(() => ctl.abort(), timeout);
       try {
-        const res = await fetch(url, { method, cache: "no-store", signal: ctl.signal });
+        const opts = { method, cache: "no-store", signal: ctl.signal };
+        if (method === "GET") opts.headers = { Range: "bytes=0-0" };
+        const res = await fetch(url, opts);
         if (method === "GET" && res.body) {
           try { await res.body.cancel(); } catch {}
         }
-        return res.ok;
+        return res.ok || res.status === 206;
       } catch {
         return false;
       } finally {
@@ -567,30 +583,12 @@
       }
     }
 
-    let hostStat = {};
-    async function head(url) {
-      const host = new URL(url).host;
-      const st = hostStat[host] || (hostStat[host] = { headOk: 0, headFail: 0 });
-      const skipHead = st.headOk === 0 && st.headFail >= 5;
-      if (!skipHead) {
-        if (await probe(url, "HEAD", HEAD_TIMEOUT)) { st.headOk++; return true; }
-        st.headFail++;
-        if (st.headOk > 0) return false;
-      }
-      return probe(url, "GET", GET_TIMEOUT);
+    function check(url, key) {
+      return key === "gunungkidul"
+        ? probe(url, "GET", GET_TIMEOUT)
+        : probe(url, "HEAD", HEAD_TIMEOUT);
     }
 
-	const API_BY_KEY = {
-		bantul:      "https://bantulkab.nezuka.indevs.in/api/",
-		jogjakota:   "https://jogjakota.nezuka.indevs.in/api/",
-		sleman:      "https://slemankab.nezuka.indevs.in/api/",
-		gunungkidul: "https://gunungkidulkab.nezuka.indevs.in/api/",
-		jogjakota2:   "https://jogjakota2.backup-static.nezuka.indevs.in/api/",
-		bantul2:      "https://bantulkab2.backup-static.nezuka.indevs.in/api/",
-		sleman2:      "https://slemankab2.backup-static.nezuka.indevs.in/api/",
-		kulonprogo2:  "https://kulonprogo2.backup-static.nezuka.indevs.in/api/",
-		gunungkidul2: "https://gunungkidulkab2.backup-static.nezuka.indevs.in/api/"
-	};
 
     async function getCamerasFromApi(api) {
       const ctl = new AbortController();
@@ -645,7 +643,6 @@
       if (running) return;
       running = true;
       try {
-        if (force) hostStat = {};
         const cache = loadCache();
         const now = Date.now();
         const todo = [];
@@ -682,7 +679,7 @@
         async function worker() {
           while (i < jobs.length) {
             const { c, u } = jobs[i++];
-            const ok = await head(u);
+            const ok = await check(u, c.key);
             const s = state.get(c);
             if (ok) s.on++;
             if (--s.left === 0) {

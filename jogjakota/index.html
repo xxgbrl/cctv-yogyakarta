@@ -416,23 +416,24 @@ let activeBtn = null;
 let currentCameraId = 0;
 let dotMap = {};
 let statusInterval = null;
-let statusRunning = false;
 
 /* =============================
    STATUS CHECK
 ============================= */
+const statusCache = {};
+let statusGen = 0;
+
+function applyStatus(dot, online) {
+  dot.classList.remove("online", "offline");
+  dot.classList.add(online ? "online" : "offline");
+  dot.title = online ? "Kamera aktif" : "Kamera tidak aktif";
+}
+
 async function checkStatus(cam) {
   const ctl = new AbortController();
-  const t = setTimeout(() => ctl.abort(), 15000);
+  const t = setTimeout(() => ctl.abort(), 6000);
   try {
     const res = await fetch(cam.url, { method: "HEAD", cache: "no-store", signal: ctl.signal });
-    if (res.status === 405 || res.status === 403 || res.status === 501) {
-      const res2 = await fetch(cam.url, {
-        method: "GET", cache: "no-store", signal: ctl.signal,
-        headers: { Range: "bytes=0-0" }
-      });
-      return res2.ok || res2.status === 206;
-    }
     return res.ok;
   } catch {
     return false;
@@ -442,27 +443,23 @@ async function checkStatus(cam) {
 }
 
 async function checkAllStatuses() {
-  if (statusRunning) return;
-  statusRunning = true;
-  try {
-    const CONCURRENCY = 6;
-    let i = 0;
-    const worker = async () => {
-      while (i < cameras.length) {
-        const cam = cameras[i++];
-        const online = await checkStatus(cam);
-        const dot = dotMap[cam.url];
-        if (dot) {
-          dot.classList.remove("online", "offline");
-          dot.classList.add(online ? "online" : "offline");
-          dot.title = online ? "Kamera aktif" : "Kamera tidak aktif";
-        }
-      }
-    };
-    await Promise.all(Array.from({ length: CONCURRENCY }, worker));
-  } finally {
-    statusRunning = false;
-  }
+  const gen = ++statusGen;
+  const q = searchBox.value.toLowerCase();
+  const visible = q ? cameras.filter(c => c.name.toLowerCase().includes(q)) : cameras;
+  const visibleSet = new Set(visible);
+  const queue = [...visible, ...cameras.filter(c => !visibleSet.has(c))];
+
+  let i = 0;
+  const worker = async () => {
+    while (i < queue.length && gen === statusGen) {
+      const cam = queue[i++];
+      const online = await checkStatus(cam);
+      statusCache[cam.url] = online;
+      const dot = dotMap[cam.url];
+      if (dot) applyStatus(dot, online);
+    }
+  };
+  await Promise.all(Array.from({ length: 10 }, worker));
 }
 
 /* =============================
@@ -559,6 +556,7 @@ function renderCameraList(list) {
     dot.title = "Mengecek...";
 
     dotMap[cam.url] = dot;
+    if (cam.url in statusCache) applyStatus(dot, statusCache[cam.url]);
 
     btn.appendChild(nameSpan);
     btn.appendChild(dot);
@@ -622,15 +620,12 @@ searchBox.addEventListener("input", e => {
   const q = e.target.value.toLowerCase();
   clearBtn.style.display = q ? "block" : "none";
   renderCameraList(cameras.filter(cam => cam.name.toLowerCase().includes(q)));
-  clearTimeout(searchDebounce);
-  searchDebounce = setTimeout(() => checkAllStatuses(), 300);
 });
 
 clearBtn.addEventListener("click", () => {
   searchBox.value = "";
   clearBtn.style.display = "none";
   renderCameraList(cameras);
-  checkAllStatuses();
   searchBox.focus();
 });
 
