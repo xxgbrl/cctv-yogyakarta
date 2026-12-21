@@ -60,6 +60,23 @@
     }
     .leaflet-popup.is-zoomed .popup { box-shadow: 0 8px 28px rgba(0,0,0,.28); }
 
+    .pin-ring::before,
+    .pin-ring::after {
+      content: ""; position: absolute; inset: 0; border-radius: 50%;
+      border: 3px solid var(--accent);
+    }
+    .pin-ring::before { background: rgba(255,255,255,.55); box-shadow: 0 0 0 2px #fff; }
+    .pin-ring::after { animation: pin-pulse 1.4s ease-out infinite; }
+    @keyframes pin-pulse { from { transform: scale(1); opacity: .9; } to { transform: scale(2.1); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { .pin-ring::after { animation: none; } }
+
+    .leaflet-popup.is-center {
+      position: absolute !important; z-index: 1001; margin: 0 !important;
+      left: 50% !important; top: 50% !important; right: auto !important; bottom: auto !important;
+      transform: translate(-50%, -50%) !important;
+    }
+    .leaflet-popup.is-center .leaflet-popup-tip-container { display: none; }
+
     .popup {
       display: flex; flex-direction: column;
       background: var(--surface); border-radius: 12px; overflow: hidden;
@@ -523,29 +540,26 @@
 
   function centerPopup(marker) {
     const popup = marker.getPopup();
-    if (!popup || !popup.isOpen()) return;
+    const el = popup && popup.getElement();
+    if (!el) return;
+    el.classList.add('is-center');
+    map.getContainer().appendChild(el);
+    map.panTo(marker.getLatLng(), { animate: true });
+  }
 
-    const popupEl = popup.getElement();
-    if (!popupEl) return;
-
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        const popupRect = popupEl.getBoundingClientRect();
-        const mapRect   = map.getContainer().getBoundingClientRect();
-
-        const popupCenterX = popupRect.left + popupRect.width  / 2 - mapRect.left;
-        const popupCenterY = popupRect.top  + popupRect.height / 2 - mapRect.top;
-
-        const targetX = mapRect.width  / 2;
-        const targetY = mapRect.height / 2;
-
-        const dx = popupCenterX - targetX;
-        const dy = popupCenterY - targetY;
-
-        const centerLatLng = map.containerPointToLatLng([targetX + dx, targetY + dy]);
-        map.panTo(centerLatLng, { animate: true });
-      });
-    });
+  let activeRing = null;
+  function showActivePin(marker, slug) {
+    hideActivePin();
+    activeRing = L.marker(marker.getLatLng(), {
+      icon: L.divIcon({ className: 'pin-ring', iconSize: [36, 36], iconAnchor: [18, 28] }),
+      interactive: false, keyboard: false, zIndexOffset: -1000
+    }).addTo(map);
+    activeRing.slug = slug;
+  }
+  function hideActivePin() {
+    if (!activeRing) return;
+    activeRing.remove();
+    activeRing = null;
   }
 
   function camUrls(cam) {
@@ -1293,6 +1307,7 @@
       checkCamNow(cam);
       enablePopupPinch(popupEl);
 
+      showActivePin(marker, cam.slug);
       centerPopup(marker);
     });
   
@@ -1307,6 +1322,7 @@
   }
 
   function renderAll(list) {
+    if (activeRing && !list.some(c => c.slug === activeRing.slug)) hideActivePin();
     markerLayer.clearLayers();
     markers.clear();
     retryState.forEach(s => clearTimeout(s.timer));
