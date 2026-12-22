@@ -433,7 +433,7 @@
   const cartoUrl = style =>
     `https://{s}.basemaps.cartocdn.com/${style}/{z}/{x}/{y}{r}.png${CARTO_KEY ? '?key=' + CARTO_KEY : ''}`;
 
-  L.tileLayer(cartoUrl('light_all'), {
+  L.tileLayer(cartoUrl('rastertiles/voyager'), {
     subdomains: 'abcd',
     maxZoom: 20,
     attribution: cartoAttr,
