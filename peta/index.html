@@ -16,6 +16,7 @@
   <script src="https://unpkg.com/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js"></script>
   <!-- HLS -->
   <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.4"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mpegts.js@1.8.0/dist/mpegts.js"></script>
 
   <style>
     /* =====================
@@ -682,12 +683,15 @@
   { file: 'jogjakota',   link: 'https://jogjakota.nezuka.indevs.in/api/',      group: 'Kota Yogyakarta', hidden: false },
   { file: 'sleman',      link: 'https://slemankab.nezuka.indevs.in/api/',      group: 'Kabupaten Sleman', hidden: false },
   { file: 'gunungkidul', link: 'https://gunungkidulkab.nezuka.indevs.in/api/', group: 'Kabupaten Gunungkidul', statusMethod: 'GET', hidden: false },
-  { file: 'binamarga',   link: 'https://binamarga.nezuka.indevs.in/api/',     static: false, hidden: false }
+  { file: 'binamarga',   link: 'https://binamarga.nezuka.indevs.in/api/',     static: false, hidden: false },
+  { file: 'tambahan',   link: 'https://tambahan.backup-static.nezuka.indevs.in/api/', hidden: false }
   ];
   const ACTIVE_SOURCES = SOURCES.filter(src => !src.hidden);
 
-  const GET_HOSTS = ['stream.gunungkidulkab.go.id'];
+  const GET_HOSTS = ['stream.gunungkidulkab.go.id', 'mitradarat-vidstream.kemenhub.go.id'];
+  const isFlv = url => /\.flv(\?|#|$)/i.test(url || '');
   function needsGet(url) {
+    if (isFlv(url)) return true;
     try { return GET_HOSTS.includes(new URL(url).hostname); } catch (_) { return false; }
   }
 
@@ -775,7 +779,7 @@
           .then(list => list.map(c => ({ ...c, isStatic: true })))
           .catch(err => { console.warn('File statis gagal: ' + src.file, err); return []; })
       ));
-      if (!liveDone && backups.some(l => l.length)) await applyData(backups.flat(), []);
+      if (backups.some(l => l.length)) await applyData(backups.flat(), []);
 
       const lives = await livePromise;
       const failed = [];
@@ -831,7 +835,7 @@
     sortGroup.value = chosenGroup;
     syncGroupUI();
     await pinReady;
-    applyFilterAndRender({ fit: true });
+    applyFilterAndRender({ fit: !statusTimer });
 
     checkAllStatuses();
     if (!statusTimer) statusTimer = setInterval(checkAllStatuses, STATUS_INTERVAL);
@@ -1107,7 +1111,29 @@
       const state = { timer: null, attempt };
       retryState.set(cam.slug, state);
 
-      if (Hls.isSupported()) {
+      if (isFlv(targetUrl)) {
+        if (!window.mpegts || !mpegts.isSupported()) { handleFatal(); return; }
+        const flv = mpegts.createPlayer(
+          { type: 'flv', isLive: true, url: targetUrl },
+          { enableStashBuffer: false, liveBufferLatencyChasing: true }
+        );
+        hlsInstances.set(cam.slug, flv);
+        flv.attachMediaElement(videoEl);
+        flv.on(mpegts.Events.MEDIA_INFO, () => {
+          applyUrlStatus(targetUrl, true);
+          errBox.classList.remove('show');
+          leftBtn.classList.remove('spin');
+          const s = retryState.get(cam.slug);
+          if (s) { clearTimeout(s.timer); retryState.delete(cam.slug); }
+        });
+        flv.on(mpegts.Events.ERROR, () => {
+          flv.destroy();
+          hlsInstances.delete(cam.slug);
+          handleFatal();
+        });
+        flv.load();
+        videoEl.play().catch(() => {});
+      } else if (Hls.isSupported()) {
         const hls = new Hls({
           lowLatencyMode: true,
           maxBufferLength: 10,
