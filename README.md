@@ -74,6 +74,9 @@ Seluruh stream CCTV berasal dari sumber **publik resmi**:
 - [24jam.slemankab.go.id](https://24jam.slemankab.go.id)
 - [app-smartcity.gunungkidulkab.go.id](https://app-smartcity.gunungkidulkab.go.id/cctv)
 - [binamarga.pu.go.id](https://binamarga.pu.go.id/cctv-non-tol)
+- [cctv.badilag.net](https://cctv.badilag.net)
+- [nusantara.kemenhub.go.id](https://nusantara.kemenhub.go.id/v2/layanan/cctv)
+- [cctv.pt-yogyakarta.go.id](https://cctv.pt-yogyakarta.go.id/publik)
 
 Data radar hujan bersumber dari [BMKG Stasiun Meteorologi Yogyakarta](https://stamet-yogya.bmkg.go.id).
 
