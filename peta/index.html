@@ -772,7 +772,7 @@
     showBanner('Memuat data kamera...');
     try {
       let liveDone = false;
-      const livePromise = Promise.allSettled(ACTIVE_SOURCES.map(loadSource))
+      const livePromise = Promise.allSettled(ACTIVE_SOURCES.map(loadSource));
         .then(r => { liveDone = true; return r; });
       const backups = await Promise.all(ACTIVE_SOURCES.map(src => src.static === false ? [] :
         loadSource({ ...src, link: 'https://backup-static.nezuka.indevs.in/api/' + src.file + '.json' })
@@ -790,6 +790,15 @@
           console.warn('Worker gagal: ' + ACTIVE_SOURCES[i].file, r.reason);
           if (!backups[i].length) failed.push(ACTIVE_SOURCES[i].file);
         }
+      });
+      const coordinates = new Map();
+      backups.flat().filter(c => !c.noLocation)
+        .forEach(c => camUrls(c).forEach(u => coordinates.set(u.trim(), c)));
+
+      loaded.forEach(c => {
+        if (!c.noLocation) return;
+        const s = camUrls(c).map(u => coordinates.get(u.trim())).find(Boolean);
+        if (s) Object.assign(c, { lat: s.lat, lng: s.lng, noLocation: false });
       });
       loaded.push(...backups.flat());
 
