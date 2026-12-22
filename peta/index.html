@@ -773,7 +773,6 @@
     try {
       let liveDone = false;
       const livePromise = Promise.allSettled(ACTIVE_SOURCES.map(loadSource));
-        .then(r => { liveDone = true; return r; });
       const backups = await Promise.all(ACTIVE_SOURCES.map(src => src.static === false ? [] :
         loadSource({ ...src, link: 'https://backup-static.nezuka.indevs.in/api/' + src.file + '.json' })
           .then(list => list.map(c => ({ ...c, isStatic: true })))
